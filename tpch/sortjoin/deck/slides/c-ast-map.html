@@ -1,0 +1,103 @@
+<section id="c-ast-map" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts · Partitioning</p>
+<h2 class="title">Cutting the AST: Bank scans below, GPU above</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div class="card rise" style="width:840px; padding:22px 26px; gap:10px; --i:0">
+<div class="row" style="gap:14px; align-items:center">
+<p class="label grow">Q3 AST partitioned by Sieve</p>
+<p class="tag coral" style="font-size:19px">Bank PU</p>
+<p class="tag teal" style="font-size:19px">GPU</p>
+<p class="tag mustard" style="font-size:19px">Bitmap / Window</p>
+</div>
+<svg viewBox="0 0 780 480" style="width:100%; height:auto; display:block">
+  <defs>
+    <marker id="arr-gold" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#b38a17"/>
+    </marker>
+  </defs>
+
+  <!-- Dashed cut line between Bank and GPU -->
+  <line x1="10" y1="156" x2="770" y2="156" stroke="#d4573a" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="16" y="145" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#2e716c">↑ GPU FINISHES TOP OF AST</text>
+  <text x="16" y="176" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#a9412a">↓ BANK SCREENS LARGE TABLES</text>
+
+  <!-- Top GPU node -->
+  <rect x="195" y="12" width="460" height="64" rx="4" fill="#2e716c"/>
+  <text x="425" y="40" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="17" font-weight="500" fill="#fbf7ee">GPU: Compact · Gather · GROUP BY</text>
+  <text x="425" y="62" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#f4eee2">touches only 302 K survivors → 10 rows</text>
+
+  <!-- Survivor bitmap arrow from lineitem Bank scan to GPU -->
+  <line x1="595" y1="216" x2="475" y2="82" stroke="#b38a17" stroke-width="3" marker-end="url(#arr-gold)"/>
+  <rect x="498" y="100" width="244" height="36" rx="3" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="620" y="123" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">7.5 MB survivor bitmap</text>
+
+  <!-- Customer GPU scan (small table kept on GPU) -->
+  <rect x="18" y="216" width="216" height="106" rx="4" fill="#2e716c"/>
+  <text x="126" y="245" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">GPU: customer</text>
+  <text x="126" y="271" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#f4eee2">1.5 M rows (small)</text>
+  <text x="126" y="298" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#f0dfa8">σ c_mktsegment</text>
+
+  <!-- Customer window arrow -> Orders bank scan -->
+  <line x1="234" y1="268" x2="274" y2="268" stroke="#b38a17" stroke-width="3" marker-end="url(#arr-gold)"/>
+  <rect x="30" y="346" width="192" height="54" rx="3" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="126" y="370" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">customer windows</text>
+  <text x="126" y="390" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">256-bit slices</text>
+  <line x1="126" y1="322" x2="126" y2="344" stroke="#b38a17" stroke-width="2"/>
+
+  <!-- Orders Bank scan -->
+  <rect x="280" y="216" width="222" height="132" rx="4" fill="#d4573a"/>
+  <text x="391" y="245" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">Bank: orders</text>
+  <text x="391" y="271" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#f4eee2">15 M rows (224 GB/s)</text>
+  <text x="391" y="299" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#fbf7ee">σ o_orderdate</text>
+  <text x="391" y="323" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#f0dfa8">+ ⋈ cust window</text>
+
+  <!-- Order window arrow -> Lineitem bank scan -->
+  <line x1="502" y1="268" x2="540" y2="268" stroke="#b38a17" stroke-width="3" marker-end="url(#arr-gold)"/>
+  <rect x="292" y="372" width="198" height="54" rx="3" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="391" y="396" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">order windows</text>
+  <text x="391" y="416" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">1.9 MB → 256-bit slices</text>
+  <line x1="391" y1="348" x2="391" y2="370" stroke="#b38a17" stroke-width="2"/>
+
+  <!-- Lineitem Bank scan -->
+  <rect x="546" y="216" width="218" height="132" rx="4" fill="#d4573a"/>
+  <text x="655" y="245" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">Bank: lineitem</text>
+  <text x="655" y="271" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#f4eee2">60 M rows (224 GB/s)</text>
+  <text x="655" y="299" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#fbf7ee">σ l_shipdate</text>
+  <text x="655" y="323" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#f0dfa8">+ ⋈ order window</text>
+
+  <!-- Caption bar inside SVG -->
+  <rect x="18" y="440" width="746" height="34" rx="3" fill="#f4eee2" stroke="#8c8577" stroke-width="1"/>
+  <text x="391" y="462" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">Fact columns never leave DRAM during filtering — only the 1-bit/row bitmap crosses</text>
+</svg>
+</div>
+<div class="col grow" style="gap:20px; justify-content:space-between">
+<div class="step fadein" style="--i:1">
+<p class="stepnum bg-teal">1</p>
+<div class="col grow" style="gap:4px">
+<p class="label" style="color:#2e716c">Small tables stay on GPU</p>
+<p class="body"><code>customer</code> (1.5 M rows) is filtered on the GPU into a tiny pass bitmap in L2.</p>
+</div>
+</div>
+<div class="step fadein" style="--i:2">
+<p class="stepnum bg-coral">2</p>
+<div class="col grow" style="gap:4px">
+<p class="label rust">Large tables run in the Bank</p>
+<p class="body"><code>orders</code> (15 M) and <code>lineitem</code> (60 M) run both their local filter <em>and</em> parent semi-join inside the banks.</p>
+</div>
+</div>
+<div class="step fadein" style="--i:3">
+<p class="stepnum bg-teal">3</p>
+<div class="col grow" style="gap:4px">
+<p class="label" style="color:#2e716c">GPU finishes the top</p>
+<p class="body">Compacts the 7.5 MB bitmap, gathers only the 0.5% surviving rows, and computes <code>GROUP BY / LIMIT 10</code>.</p>
+</div>
+</div>
+<div class="strip fadein" style="--i:4">
+<p class="body"><strong>Next question:</strong> how does a 20K-gate bank PU check a 15 M-order join without storing a 1.9 MB bitmap?</p>
+</div>
+</div>
+</div>
+<aside>About 45 seconds. Applying those criteria slices Q3's AST right along this dashed line. Step 1: the small 1.5M-row customer table stays on the GPU, producing a tiny customer bitmap in L2. Step 2: the massive 15M-row orders and 60M-row lineitem scans run in the banks at 224 GB/s — executing both their local date filters and the join tests. Step 3: only a 7.5 MB survivor bitmap crosses back to the GPU, which gathers just the 0.5% survivors and finishes GROUP BY and LIMIT 10. That raises the core question: how does a tiny 20-kilogate PU actually execute a join against 15 million orders?</aside>
+</section>

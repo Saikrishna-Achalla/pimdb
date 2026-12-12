@@ -1,0 +1,83 @@
+<section id="c-pim" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts</p>
+<h2 class="title">Processing-in-Memory (PIM)</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:940px; padding:28px 32px; gap:18px; --i:0">
+<p class="label">Moving simple compute next to the DRAM row buffer</p>
+<svg viewBox="0 0 860 470" style="width:100%; height:auto; display:block">
+  <!-- Standard GPU Architecture (top half) -->
+  <text x="0" y="24" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="500" fill="#4d4940">TRADITIONAL GPU: MOVE ALL DATA TO COMPUTE</text>
+  <rect x="0" y="40" width="320" height="140" rx="4" fill="#f4eee2" stroke="#8c8577" stroke-width="2"/>
+  <text x="16" y="68" font-family="'IBM Plex Mono', monospace" font-size="16" fill="#4d4940">DRAM Channel (16 Banks)</text>
+  <rect x="16" y="84" width="66" height="78" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="49" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B0</text>
+  <rect x="92" y="84" width="66" height="78" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="125" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B1</text>
+  <text x="188" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="20" fill="#4d4940">…</text>
+  <rect x="218" y="84" width="84" height="78" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="260" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B15</text>
+
+  <!-- Narrow bus arrow -->
+  <line x1="326" y1="110" x2="554" y2="110" stroke="#2e716c" stroke-width="6"/>
+  <polygon points="554,100 572,110 554,120" fill="#2e716c"/>
+  <text x="444" y="96" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#2e716c">28 GB/s bus</text>
+  <text x="444" y="136" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="17" fill="#4d4940">all rows cross bus</text>
+
+  <!-- GPU box -->
+  <rect x="578" y="40" width="280" height="140" rx="4" fill="#2e716c"/>
+  <text x="718" y="96" text-anchor="middle" font-family="Fraunces, serif" font-size="28" font-weight="600" fill="#fbf7ee">GPU</text>
+  <text x="718" y="132" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="19" fill="#f4eee2">Filters, joins &amp; discards 99%</text>
+
+  <!-- Divider -->
+  <line x1="0" y1="215" x2="858" y2="215" stroke="#ddd5c4" stroke-width="2" stroke-dasharray="8 6"/>
+
+  <!-- Bank-Level PIM Architecture (bottom half) -->
+  <text x="0" y="252" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="500" fill="#a9412a">BANK-LEVEL PIM (SIEVE): FILTER WHERE DATA LIVES</text>
+  <rect x="0" y="268" width="380" height="186" rx="4" fill="#f4eee2" stroke="#d4573a" stroke-width="2.5"/>
+  <text x="16" y="294" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#a9412a">DRAM Channel (16 Banks · 224 GB/s)</text>
+
+  <!-- Bank + PU pairs -->
+  <rect x="16" y="310" width="80" height="68" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="56" y="349" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B0</text>
+  <rect x="16" y="384" width="80" height="54" rx="2" fill="#d4573a"/>
+  <text x="56" y="417" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">PU</text>
+
+  <rect x="112" y="310" width="80" height="68" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="152" y="349" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B1</text>
+  <rect x="112" y="384" width="80" height="54" rx="2" fill="#d4573a"/>
+  <text x="152" y="417" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">PU</text>
+
+  <text x="234" y="378" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="22" fill="#4d4940">…</text>
+
+  <rect x="274" y="310" width="90" height="68" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="319" y="349" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#26241f">B15</text>
+  <rect x="274" y="384" width="90" height="54" rx="2" fill="#d4573a"/>
+  <text x="319" y="417" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">PU</text>
+
+  <!-- Thin survivor bitmap arrow -->
+  <line x1="386" y1="362" x2="554" y2="362" stroke="#d4573a" stroke-width="4" stroke-dasharray="10 5"/>
+  <polygon points="554,353 572,362 554,371" fill="#d4573a"/>
+  <text x="480" y="344" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#a9412a">1-bit bitmap</text>
+  <text x="480" y="390" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15.5" fill="#4d4940">only survivors cross bus</text>
+
+  <!-- GPU box bottom -->
+  <rect x="578" y="290" width="280" height="140" rx="4" fill="#2e716c"/>
+  <text x="718" y="346" text-anchor="middle" font-family="Fraunces, serif" font-size="28" font-weight="600" fill="#fbf7ee">GPU</text>
+  <text x="718" y="382" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="19" fill="#f4eee2">Gathers &amp; aggregates 0.5%</text>
+</svg>
+</div>
+<div class="col grow" style="gap:40px; justify-content:center">
+<div class="col fadein" style="gap:6px; --i:1">
+<p class="label rust">1 · Parallel inside memory</p>
+<p class="body">Each DRAM bank gets a tiny Processing Unit (PU) right beside its row buffer. All 16 banks run the same command in lockstep.</p>
+</div>
+<div class="col fadein" style="gap:6px; --i:2">
+<p class="label rust">2 · The trade-off</p>
+<p class="body">8× bandwidth for simple operations, but anything that needs global state or cross-bank communication belongs on the GPU.</p>
+</div>
+</div>
+</div>
+<aside>About 60 seconds. First, what does Processing-in-Memory actually mean here? Traditionally, DRAM is passive storage: to filter a table, the GPU reads every row across the narrow 28 GB/s bus and throws away 99%. In bank-level PIM, we place a tiny Processing Unit right next to every DRAM bank's row buffer. All 16 banks in a channel execute the same command in lockstep at 224 GB/s — 8x the bus bandwidth — and send back only a thin 1-bit-per-row survivor bitmap. The trade-off: we get 8x the bandwidth for simple operations, but anything that needs global state or communication between banks belongs on the GPU.</aside>
+</section>

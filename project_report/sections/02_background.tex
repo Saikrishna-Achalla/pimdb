@@ -1,0 +1,134 @@
+\section{Background}
+\label{sec:background}
+
+%===============================================================================
+\subsection{Analytical Query Processing on GPUs}
+\label{sec:bg-olap}
+
+Analytical databases typically hold a few large \emph{fact} tables, which record events, and smaller \emph{dimension} tables, which describe the entities those events refer to.
+Each fact record points to its dimension records through foreign keys that match the dimension tables' primary keys, and tables are stored column by column so that a query reads only the columns it uses.
+We call a table row a \emph{record} and a table column an \emph{attribute}, and use \emph{row} and \emph{word} only for DRAM.
+We call the table that holds a foreign key the \emph{child} and the table it refers to the \emph{parent}.
+The database parses and optimizes each SQL query into a plan of relational operators (Figure~\ref{fig:sql-ast}).
+Filters, joins, group-by aggregations, and sorts are physical operators; on a GPU, each runs as one or more kernels that read their input attributes from GPU memory and write their output back to memory for the next operator~\cite{yogatama2026sirius,nvidia2026cudf}.
+The filters and joins at the bottom of the plan read whole attributes but keep only a few records, and the operators above them work on these few survivors.
+A \emph{semi-join}~\cite{bernstein1981semijoins} keeps each record of one table that has at least one matching record in another table and returns only the first table's attributes, with each kept record appearing once however many matches it has. It thus acts as a filter on one table whose condition comes from another.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.92\columnwidth}
+\scriptsize\ttfamily
+\begin{tabbing}
+\textbf{SELECT}\ \= l\_orderkey, SUM(l\_extprice*(1-l\_disc)) AS rev,\\
+\> o\_orderdate, o\_shippriority\\
+\textbf{FROM} \> customer, orders, lineitem\\
+\textbf{WHERE}\> \textcolor{blue!60!black}{c\_mktsegment = 'BUILDING'}\\
+\textbf{AND}  \> \textcolor{orange!70!black}{c\_custkey = o\_custkey}\\
+\textbf{AND}  \> \textcolor{blue!60!black}{o\_orderdate < '1995-03-15'}\\
+\textbf{AND}  \> \textcolor{orange!70!black}{l\_orderkey = o\_orderkey}\\
+\textbf{AND}  \> \textcolor{blue!60!black}{l\_shipdate > '1995-03-15'}\\
+\textbf{GROUP BY} l\_orderkey, o\_orderdate, o\_shippriority\\
+\textbf{ORDER BY} rev \textbf{DESC LIMIT} 10;
+\end{tabbing}
+\end{minipage}\\[-1mm]
+\begin{tikzpicture}[
+  font=\scriptsize\sffamily,
+  op/.style={draw, rounded corners=2pt, minimum height=4.6mm, inner sep=1.5pt, align=center},
+  scan/.style={op, fill=gray!15},
+  filt/.style={op, fill=blue!8, draw=blue!50!black},
+  jn/.style={op, fill=orange!12, draw=orange!70!black},
+  top/.style={op, fill=black!80, text=white},
+  edge/.style={-{Latex[length=1.4mm]}, gray!70!black, thick},
+]
+\draw[-{Latex[length=2mm]}, line width=1pt, gray] (2.4,4.55) -- (2.4,4.05) node[midway, right, font=\scriptsize\sffamily, gray!70!black] {parse \& optimize};
+\node[top] (agg) at (2.4,3.7) {$\gamma$ GROUP BY + SUM \;$\cdot$\; $\tau$ ORDER BY LIMIT 10};
+\node[jn] (j2) at (3.2,2.9) {$\bowtie$ l\_orderkey = o\_orderkey};
+\node[jn] (j1) at (1.2,2.1) {$\bowtie$ c\_custkey = o\_custkey};
+\node[filt] (fc) at (0,1.2) {$\sigma$ c\_mktsegment};
+\node[filt] (fo) at (2.4,1.2) {$\sigma$ o\_orderdate};
+\node[filt] (fl) at (4.8,1.2) {$\sigma$ l\_shipdate};
+\node[scan] (sc) at (0,0.4) {Scan customer};
+\node[scan] (so) at (2.4,0.4) {Scan orders};
+\node[scan] (sl) at (4.8,0.4) {Scan lineitem};
+\draw[edge] (sc) -- (fc);
+\draw[edge] (so) -- (fo);
+\draw[edge] (sl) -- (fl);
+\draw[edge] (fc) -- (j1);
+\draw[edge] (fo) -- (j1);
+\draw[edge] (j1) -- (j2);
+\draw[edge] (fl) -- (j2);
+\draw[edge] (j2) -- (agg);
+\end{tikzpicture}
+\caption{A SQL query (top) and the query plan it is compiled into (bottom).}
+\label{fig:sql-ast}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\definecolor{bankfill}{RGB}{252,222,196}
+\definecolor{bankdraw}{RGB}{150,95,55}
+\definecolor{pufill}{RGB}{214,230,246}
+\definecolor{pudraw}{RGB}{60,110,170}
+\definecolor{bcast}{RGB}{200,30,30}
+\definecolor{bdata}{RGB}{40,130,60}
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize\sffamily,
+  bank/.style={draw=bankdraw, fill=bankfill, minimum width=8.4mm, minimum height=5mm, inner sep=0pt, font=\tiny\sffamily},
+  rb/.style={draw=black!70, fill=gray!65, minimum width=8.4mm, minimum height=1.5mm, inner sep=0pt},
+  pu/.style={draw=pudraw, fill=pufill, minimum width=8.4mm, minimum height=3.4mm, inner sep=0pt, font=\tiny\sffamily},
+  grp/.style={draw=gray!60, fill=gray!10},
+]
+% legend
+\draw[bdata, -{Latex[length=1.2mm]}, thick] (0.0,5.05) -- (0.45,5.05) node[right, text=black, font=\tiny\sffamily] {data from bank, 32\,B per command};
+\node[rb, minimum width=4.5mm, anchor=west] at (4.1,5.05) {};
+\node[anchor=west, font=\tiny\sffamily] at (4.6,5.05) {row buffer (one open row)};
+\draw[bcast, {Latex[length=1.2mm]}-{Latex[length=1.2mm]}, thick] (0.0,4.7) -- (0.45,4.7) node[right, text=black, font=\tiny\sffamily] {commands and shared operands in, results out};
+% bank groups: top row has PU at the bottom, bottom row has PU at the top (both face the global buffer)
+\foreach \g/\gx/\gy/\flip in {0/0/2.6/0, 1/3.95/2.6/0, 2/0/0/1, 3/3.95/0/1} {
+  \node[grp, minimum width=3.75cm, minimum height=1.55cm, anchor=south west] (G\g) at (\gx,\gy) {};
+  \pgfmathtruncatemacro{\base}{\g*4}
+  \foreach \k in {0,1,2,3} {
+    \pgfmathsetmacro{\xx}{\gx+0.18+\k*0.92+0.42}
+    \pgfmathtruncatemacro{\bid}{\base+\k}
+    \ifnum\flip=0
+      \node[bank] (B\bid) at (\xx,\gy+1.22) {Bank \bid};
+      \node[rb, below=0pt of B\bid] (R\bid) {};
+      \node[pu, below=1.3mm of R\bid] (P\bid) {PU};
+      \draw[bdata, -{Latex[length=1.1mm]}, thick] (R\bid.south) -- (P\bid.north);
+      \draw[bcast, {Latex[length=1.1mm]}-{Latex[length=1.1mm]}, thick] ([yshift=-2.4mm]P\bid.south) -- (P\bid.south);
+    \else
+      \node[bank] (B\bid) at (\xx,\gy+0.33) {Bank \bid};
+      \node[rb, above=0pt of B\bid] (R\bid) {};
+      \node[pu, above=1.3mm of R\bid] (P\bid) {PU};
+      \draw[bdata, -{Latex[length=1.1mm]}, thick] (R\bid.north) -- (P\bid.south);
+      \draw[bcast, {Latex[length=1.1mm]}-{Latex[length=1.1mm]}, thick] ([yshift=2.4mm]P\bid.north) -- (P\bid.north);
+    \fi
+  }
+}
+\draw[bcast, thick] ([yshift=-2.4mm]P0.south west) -- ([yshift=-2.4mm]P7.south east);
+\draw[bcast, thick] ([yshift=2.4mm]P8.north west) -- ([yshift=2.4mm]P15.north east);
+\node[draw=gray!70, fill=gray!18, minimum width=7.7cm, minimum height=4.4mm, anchor=west, font=\tiny\sffamily] (gb) at (0,2.08) {Peripheral logic \& global buffer (one per channel)};
+\path ([yshift=-2.4mm]P0.south) coordinate (ltop) ([yshift=2.4mm]P8.north) coordinate (lbot);
+\draw[bcast, thick] (gb.north) -- (gb.north |- ltop);
+\draw[bcast, thick] (gb.south) -- (gb.south |- lbot);
+\draw[{Latex[length=1.5mm]}-{Latex[length=1.5mm]}, line width=1.5pt, gray!60!black] (gb.east) -- ++(0.55,0)
+  node[right, align=left, font=\tiny\sffamily, text=black] {GPU\\28\,GB/s};
+\end{tikzpicture}}
+\caption{Lockstep bank-level PIM in one GDDR7 channel: a small PU beside each bank, driven by one command for all banks.}
+\label{fig:pim-org}
+\end{figure}
+
+%===============================================================================
+\subsection{Lockstep Bank-Level PIM}
+\label{sec:bg-pim}
+
+Bank-level PIM places a small PU beside each DRAM bank~\cite{he2020newton,lee2021hbmpim,lee2022gddr6aim}; Samsung's HBM-PIM~\cite{lee2021hbmpim,kwon2021hbmpim} and SK hynix's GDDR6-AiM~\cite{lee2022gddr6aim,kwon2022aimsystem} are silicon prototypes of this design in GPU memory.
+The banks of a memory channel share one narrow data bus to the GPU, so in normal operation they take turns sending data.
+Read together, the banks supply far more bandwidth than the bus carries: 224\,GB/s, derived from the GDDR7 timing we simulate, versus 28\,GB/s for one channel of the GPU's GDDR7 bus~\cite{jedec2024gddr7,nvidia2026rtx5070} (Figure~\ref{fig:pim-org}).
+PIM uses this internal bandwidth in \emph{lockstep}.
+The memory controller sends each command to all banks at once: an all-bank activate opens the same row in every bank, and each PIM command makes every PU process the same 32\,B of its own open row.
+Each bank must therefore hold its own part of the data at the same address as the other banks.
+The PUs do not branch on data or choose their own addresses; all control stays in the memory controller, which keeps each PU small.
+A \emph{global buffer} in each channel sends operands that all banks share, such as constants for filter operations, with a single write.
+A channel is either in normal mode or in PIM mode, and switching between the two takes a fixed time, so PIM pays off when an operation reads a lot of data and returns a small result.

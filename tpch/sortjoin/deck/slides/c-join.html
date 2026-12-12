@@ -1,0 +1,101 @@
+<section id="c-join" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts · Joins in the Bank</p>
+<h2 class="title">How joins run in the bank: sorted keys + 256-bit windows</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div class="card rise" style="width:1040px; padding:24px 28px; gap:12px; --i:0">
+<p class="label">Method 1 · Windowed Semi-Join (TPC-H): SieveTile’s 32-row runs fit 512 sorted rows in 256 parent keys</p>
+<svg viewBox="0 0 980 465" style="width:100%; height:auto; display:block">
+  <defs>
+    <marker id="ja-gold" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#b38a17"/>
+    </marker>
+    <marker id="ja-coral" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#d4573a"/>
+    </marker>
+    <marker id="ja-teal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#2e716c"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1: Parent bitmap on GPU -->
+  <text x="0" y="20" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#2e716c">1 · PARENT BITMAP IN GPU L2 (orders: 1 bit/order · 15 M bits = 1.9 MB)</text>
+  <!-- Bitmap cells -->
+  <g transform="translate(0,32)">
+    <rect x="0" y="0" width="976" height="42" rx="3" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+    <!-- scattered teal 1-bits -->
+    <rect x="28" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="86" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="190" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="330" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="392" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="444" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="520" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="568" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="690" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="820" y="2" width="22" height="38" fill="#2e716c"/>
+    <rect x="910" y="2" width="22" height="38" fill="#2e716c"/>
+    <!-- Highlighted 256-bit window bracket -->
+    <rect x="316" y="-4" width="290" height="50" rx="3" fill="none" stroke="#d4573a" stroke-width="3.5"/>
+    <text x="461" y="-10" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#a9412a"></text>
+  </g>
+  <text x="461" y="96" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#a9412a">256-bit window (orders k .. k+255) sent over Global Buffer</text>
+
+  <!-- Arrow from window down into V register -->
+  <line x1="461" y1="104" x2="461" y2="146" stroke="#b38a17" stroke-width="3" marker-end="url(#ja-gold)"/>
+
+  <!-- Step 2: Inside Bank PU -->
+  <rect x="0" y="152" width="976" height="248" rx="6" fill="#f4eee2" stroke="#d4573a" stroke-width="2"/>
+  <text x="18" y="180" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#a9412a">2 · INSIDE EACH BANK PU (16 BANKS IN LOCKSTEP = 512 SORTED LINEITEM ROWS / CMD)</text>
+
+  <!-- V register box -->
+  <rect x="260" y="196" width="402" height="46" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="2"/>
+  <text x="461" y="224" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">PU Register V ← 256-bit order window</text>
+
+  <!-- Fact row low-byte box (left) -->
+  <rect x="22" y="274" width="294" height="106" rx="4" fill="#fbf7ee" stroke="#8c8577" stroke-width="2"/>
+  <text x="169" y="302" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#26241f">Sorted lineitem rows</text>
+  <text x="169" y="328" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">512 rows touch ≤ 157 orders</text>
+  <text x="169" y="354" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" fill="#2e716c">row key low byte = key mod 256</text>
+
+  <!-- PSEL lookup box (center) -->
+  <rect x="356" y="274" width="276" height="106" rx="4" fill="#2e716c"/>
+  <text x="494" y="304" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">PSEL: V[low_byte]</text>
+  <text x="494" y="330" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#f4eee2">1 bit per row: “is my</text>
+  <text x="494" y="354" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#f4eee2">order in the passing set?”</text>
+
+  <!-- Mask AND box (right) -->
+  <rect x="676" y="274" width="280" height="106" rx="4" fill="#d4573a"/>
+  <text x="816" y="302" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">Mask M (AND)</text>
+  <text x="816" y="328" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#f0dfa8">(l_shipdate &gt; date)</text>
+  <text x="816" y="354" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#fbf7ee">AND V[low_byte]</text>
+
+  <!-- Arrows connecting V -> PSEL, rows -> PSEL, PSEL -> Mask -->
+  <line x1="494" y1="242" x2="494" y2="268" stroke="#b38a17" stroke-width="2.5" marker-end="url(#ja-gold)"/>
+  <line x1="316" y1="327" x2="350" y2="327" stroke="#2e716c" stroke-width="2.5" marker-end="url(#ja-teal)"/>
+  <line x1="632" y1="327" x2="670" y2="327" stroke="#d4573a" stroke-width="2.5" marker-end="url(#ja-coral)"/>
+
+  <!-- Bottom note inside SVG -->
+  <rect x="0" y="416" width="976" height="42" rx="3" fill="#ebe3d3" stroke="#8c8577" stroke-width="1"/>
+  <text x="488" y="443" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="18" fill="#26241f">Result: semi-join + local filter finish together in DRAM — <tspan font-weight="600" fill="#a9412a">no hash probe, no copied columns, no core</tspan></text>
+</svg>
+</div>
+<div class="col grow" style="gap:18px; justify-content:space-between">
+<p class="label rust">2 more patterns on the same PU</p>
+<div class="card hot fadein" style="padding:20px 24px; gap:8px; box-shadow:none; --i:1">
+<p class="h3" style="font-size:26px">Method 2 · Hierarchical Keys (SSB)</p>
+<p class="body">Renumber dimension PKs in hierarchy order (e.g., <code>region → nation → city</code>). Then a star-schema join becomes a plain range check <code>lo ≤ fk ≤ hi</code> on <code>PCMP</code>!</p>
+</div>
+<div class="card fadein" style="padding:20px 24px; gap:8px; box-shadow:none; --i:2">
+<p class="h3" style="font-size:26px">Method 3 · Sorted String Codes</p>
+<p class="body">Map strings to sorted integer codes at load: prefix <code>LIKE</code> runs on <code>PCMP</code>; small sets (≤ 256) run on <code>PSEL</code>.</p>
+</div>
+<div class="strip fadein" style="padding:14px 18px; --i:3">
+<p class="body" style="font-size:22px">All 3 methods reuse the exact same <strong>20.2 K-gate PU</strong> with zero hardware changes.</p>
+</div>
+</div>
+</div>
+<p class="footer">TPC-H SF10: 512 sorted lineitem rows span at most 157 orders (&lt; 256) · SSB SF10: hierarchical keys need no host join phase</p>
+<aside>About 55 seconds. Here is how joins actually execute inside that PU without copying columns or adding a core. Start with Method 1, our windowed semi-join for TPC-H. The GPU builds a 1-bit-per-order bitmap for orders (1.9 MB in L2). Because lineitem is sorted by its own order key, one all-bank command covering 512 consecutive lineitem rows spans at most 157 consecutive orders — which fits inside a single 256-bit slice of the order bitmap. The controller streams that 256-bit window into the PU's V register. Each lineitem row stores its low 8 key bits, so PSEL looks up V[low_byte] in parallel across all 16 banks and ANDs that join bit right into mask M alongside the local shipdate filter. On the right are two companion tricks on the exact same PU: for star schemas like SSB, hierarchical surrogate keys (ordering dimension IDs by region, nation, city) turn multi-table joins into simple range checks on PCMP; and sorted string codes let prefix LIKE run as a range check and small sets run on PSEL. Zero hardware changes needed.</aside>
+</section>

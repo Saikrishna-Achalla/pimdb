@@ -1,0 +1,96 @@
+<section id="c-sql-ast-2" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts</p>
+<h2 class="title">Lifecycle of a SQL query</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div class="col" style="width:760px; gap:18px; --i:0">
+<p class="label">1 · Declarative SQL (TPC-H Q3)</p>
+<div class="sql" style="padding:24px 28px; gap:5px">
+<p class="sqlline" style="font-size:23px"><span class="kw">SELECT</span> l_orderkey, SUM(price*(1-disc)),</p>
+<p class="sqlline" style="font-size:23px">&#160;&#160;&#160;&#160;&#160;&#160;&#160;o_orderdate, o_shippriority</p>
+<p class="sqlline" style="font-size:23px"><span class="kw">FROM</span>&#160;&#160;&#160;customer, orders, lineitem</p>
+<p class="sqlline" style="font-size:23px"><span class="kw">WHERE</span>&#160;&#160;<span class="t-gpu">c_mktsegment = 'BUILDING'</span></p>
+<p class="sqlline" style="font-size:23px">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-join">c_custkey = o_custkey</span></p>
+<p class="sqlline" style="font-size:23px">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-bank">o_orderdate &lt; '1995-03-15'</span></p>
+<p class="sqlline" style="font-size:23px">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-join">l_orderkey = o_orderkey</span></p>
+<p class="sqlline" style="font-size:23px">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-bank">l_shipdate &gt; '1995-03-15'</span></p>
+<p class="sqlline" style="font-size:23px"><span class="kw">GROUP BY</span> l_orderkey, o_orderdate, ...</p>
+<p class="sqlline" style="font-size:23px"><span class="kw">ORDER BY</span> revenue <span class="kw">DESC LIMIT</span> 10;</p>
+</div>
+</div>
+<div class="card grow" style="padding:24px 28px; gap:10px; --i:1">
+<p class="label">2 · Query Plan / Operator AST (data flows bottom-up ↑)</p>
+<div style="position:relative">
+<svg viewBox="0 0 800 500" style="width:100%; height:auto; display:block">
+  <defs>
+    <marker id="arr-up" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#8c8577"/>
+    </marker>
+  </defs>
+
+  <!-- Edges (bottom-up arrows) -->
+  <!-- customer scan -> filter -> join1 -->
+  <line x1="130" y1="422" x2="130" y2="380" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <line x1="130" y1="316" x2="230" y2="274" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <!-- orders scan -> filter -> join1 -->
+  <line x1="400" y1="422" x2="400" y2="380" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <line x1="400" y1="316" x2="300" y2="274" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <!-- join1 -> join2 -->
+  <line x1="265" y1="210" x2="430" y2="174" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <!-- lineitem scan -> filter -> join2 -->
+  <line x1="665" y1="422" x2="665" y2="380" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <line x1="665" y1="316" x2="535" y2="174" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+  <!-- join2 -> groupby -> topk -->
+  <line x1="475" y1="112" x2="475" y2="82" stroke="#8c8577" stroke-width="2.5" marker-end="url(#arr-up)"/>
+
+  <!-- Top: GROUP BY + ORDER BY LIMIT 10 -->
+  <rect x="245" y="10" width="460" height="66" rx="4" fill="#26241f"/>
+  <text x="475" y="39" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="500" fill="#fbf7ee">γ GROUP BY + SUM · τ LIMIT 10</text>
+  <text x="475" y="63" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#ddd5c4">output: 10 rows</text>
+
+  <!-- Join 2: orders ⋈ lineitem -->
+  <rect x="300" y="112" width="350" height="58" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="2"/>
+  <text x="475" y="138" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="500" fill="#26241f">⋈ l_orderkey = o_orderkey</text>
+  <text x="475" y="160" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">302 K surviving rows (0.5%)</text>
+
+  <!-- Join 1: customer ⋈ orders -->
+  <rect x="95" y="210" width="340" height="58" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="2"/>
+  <text x="265" y="236" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="18" font-weight="500" fill="#26241f">⋈ c_custkey = o_custkey</text>
+  <text x="265" y="258" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">1.46 M passing orders (9.8%)</text>
+
+  <!-- Filter nodes -->
+  <rect x="16" y="316" width="228" height="58" rx="4" fill="#f4eee2" stroke="#8c8577" stroke-width="2"/>
+  <text x="130" y="342" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">σ c_mktsegment</text>
+  <text x="130" y="363" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#4d4940">= 'BUILDING'</text>
+
+  <rect x="286" y="316" width="228" height="58" rx="4" fill="#f4eee2" stroke="#8c8577" stroke-width="2"/>
+  <text x="400" y="342" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">σ o_orderdate</text>
+  <text x="400" y="363" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#4d4940">&lt; '1995-03-15'</text>
+
+  <rect x="550" y="316" width="232" height="58" rx="4" fill="#f4eee2" stroke="#8c8577" stroke-width="2"/>
+  <text x="666" y="342" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">σ l_shipdate</text>
+  <text x="666" y="363" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#4d4940">&gt; '1995-03-15'</text>
+
+  <!-- Leaf Table Scans -->
+  <rect x="26" y="424" width="208" height="62" rx="4" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="130" y="451" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="17" font-weight="500" fill="#26241f">Scan customer</text>
+  <text x="130" y="474" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">1.5 M rows</text>
+
+  <rect x="296" y="424" width="208" height="62" rx="4" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="400" y="451" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="17" font-weight="500" fill="#26241f">Scan orders</text>
+  <text x="400" y="474" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">15 M rows</text>
+
+  <rect x="560" y="424" width="212" height="62" rx="4" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.5"/>
+  <text x="666" y="451" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="17" font-weight="500" fill="#26241f">Scan lineitem</text>
+  <text x="666" y="474" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="16" fill="#4d4940">60 M rows</text>
+</svg>
+<div style="position:absolute; left:8px; top:306px; width:792px; height:194px; box-sizing:border-box; border:4px dashed #d4573a; border-radius:6px"></div>
+<div style="position:absolute; left:296px; top:508px; width:216px; height:44px; box-sizing:border-box; background:#d4573a; border-radius:4px; display:flex; align-items:center; justify-content:center"><p style="font-family:Fraunces, Georgia, serif; font-size:28px; font-weight:600; color:#fbf7ee; white-space:nowrap">Runs in PIM</p></div>
+<div style="position:absolute; left:85px; top:102px; width:575px; height:176px; box-sizing:border-box; border:4px dashed #3f8a4f; border-radius:6px"></div>
+<div style="position:absolute; left:16px; top:46px; width:216px; height:44px; box-sizing:border-box; background:#3f8a4f; border-radius:4px; display:flex; align-items:center; justify-content:center"><p style="font-family:Fraunces, Georgia, serif; font-size:28px; font-weight:600; color:#fbf7ee; white-space:nowrap">Runs in PIM</p></div>
+</div>
+</div>
+</div>
+<aside>And so do the joins. The next key question is: given this tree, which operators belong in the DRAM banks and which belong on the GPU?</aside>
+</section>

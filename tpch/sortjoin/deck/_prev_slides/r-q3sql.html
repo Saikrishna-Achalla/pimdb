@@ -1,0 +1,23 @@
+<section id="r-q3sql" class="content" data-transition="fade" style="padding:128px">
+<div class="head">
+<p class="kicker">Part 3 · TPC-H Q3</p>
+<h2 class="title">The real query adds one more table and one more join</h2>
+</div>
+<div class="col rise" style="gap:0; --i:0">
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:14px 28px 4px; background:#26241f"><span class="kw">SELECT</span> l_orderkey, SUM(l_extendedprice * (1 - l_discount)),</p><p class="body muted grow"></p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f">&#160;&#160;&#160;&#160;&#160;&#160;&#160;o_orderdate, o_shippriority</p><p class="body muted grow"></p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f"><span class="kw">FROM</span>&#160;&#160;&#160;customer, orders, lineitem</p><p class="body muted grow"></p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f"><span class="kw">WHERE</span>&#160;&#160;<span class="t-gpu">c_mktsegment = 'BUILDING'</span></p><p class="tag teal" style="width:440px">GPU · 1.5 M customers</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-join">c_custkey = o_custkey</span></p><p class="tag mustard" style="width:440px">window in orders scan</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-bank">o_orderdate &lt; DATE '1995-03-15'</span></p><p class="tag coral" style="width:440px">bank · orders scan</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-join">l_orderkey = o_orderkey</span></p><p class="tag mustard" style="width:440px">window in lineitem scan</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-bank">l_shipdate&#160;&#160;&gt; DATE '1995-03-15'</span></p><p class="tag coral" style="width:440px">bank · lineitem scan</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px; background:#26241f"><span class="kw">GROUP BY</span> l_orderkey, o_orderdate, o_shippriority</p><p class="tag teal" style="width:440px">GPU</p></div>
+<div class="row" style="gap:24px; align-items:center"><p class="sqlline" style="font-size:26px; width:1060px; padding:4px 28px 14px; background:#26241f"><span class="kw">ORDER BY</span> revenue DESC, o_orderdate <span class="kw">LIMIT</span> 10;</p><p class="tag teal" style="width:440px">GPU</p></div>
+</div>
+<div class="row fadein" style="gap:40px; --i:1">
+<div class="stat grow"><div class="statrow"><p class="statnum" style="width:220px">9.75 %</p><p class="lead">of orders pass customer + date</p></div></div>
+<div class="stat grow"><div class="statrow"><p class="statnum" style="width:220px">0.50 %</p><p class="lead">of lineitem rows survive (302 K of 60 M)</p></div></div>
+</div>
+<aside>About 45 seconds. Now the real TPC-H Q3. It adds the customer table, a filter on market segment, and a second join, customer to orders. Mapped onto the hardware: the market-segment filter runs on the GPU, because customer has only 1.5 million rows. The customer-to-orders join becomes a window inside the orders scan, which also checks the order date in the bank. The orders-to-lineitem join becomes a window inside the lineitem scan, which also checks the ship date. Grouping, sorting and the top 10 stay on the GPU. 9.75 percent of orders pass both the customer and the date tests, and only half a percent of lineitem rows survive, 302 thousand of 60 million. Every bitmap the bank produced matches DuckDB exactly.</aside>
+</section>

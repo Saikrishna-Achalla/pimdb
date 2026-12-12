@@ -1,0 +1,133 @@
+<section id="c-layout-filter" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts · Storage &amp; Filtering</p>
+<h2 class="title">SieveTile: how data sits in DRAM, and how filtering runs</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div class="card rise" style="width:940px; padding:22px 26px; gap:10px; --i:0">
+<p class="label">SieveTile layout (native GDDR7 · zero byte-swizzle · schema-driven)</p>
+<svg viewBox="0 0 880 465" style="width:100%; height:auto; display:block">
+  <!-- Level 1: 4,096-row steps striped across 24 channels -->
+  <text x="0" y="20" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#4d4940">1 · 4,096-ROW STEPS STRIPED ACROSS 24 CHANNELS (16 BANKS × 256-BIT MASK M)</text>
+  <g transform="translate(0,32)">
+    <rect x="0" y="0" width="196" height="58" rx="3" fill="#f4eee2" stroke="#d4573a" stroke-width="2.5"/>
+    <text x="98" y="24" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#a9412a">Ch 0 · Step 0</text>
+    <text x="98" y="45" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">rows 0 .. 4,095</text>
+
+    <rect x="212" y="0" width="196" height="58" rx="3" fill="#f4eee2" stroke="#8c8577" stroke-width="1.5"/>
+    <text x="310" y="24" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#26241f">Ch 1 · Step 1</text>
+    <text x="310" y="45" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">rows 4,096 .. 8,191</text>
+
+    <text x="448" y="36" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="22" fill="#4d4940">…</text>
+
+    <rect x="488" y="0" width="196" height="58" rx="3" fill="#f4eee2" stroke="#8c8577" stroke-width="1.5"/>
+    <text x="586" y="24" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#26241f">Ch 23 · Step 23</text>
+    <text x="586" y="45" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">g → ch (g mod 24)</text>
+
+    <rect x="700" y="0" width="178" height="58" rx="3" fill="#ebe3d3" stroke="#8c8577" stroke-width="1.2"/>
+    <text x="789" y="25" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#26241f">Balanced gathers</text>
+    <text x="789" y="45" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="14" fill="#4d4940">&amp; appends</text>
+  </g>
+
+  <!-- Zoom connector lines from Ch 0 Step 0 down to Level 2 -->
+  <line x1="20" y1="90" x2="8" y2="124" stroke="#d4573a" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <line x1="176" y1="90" x2="870" y2="124" stroke="#d4573a" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+  <!-- Level 2: Inside 1 Step (16 banks, co-located PAX row tiles + 32-row runs) -->
+  <rect x="0" y="124" width="878" height="266" rx="5" fill="#f4eee2" stroke="#d4573a" stroke-width="2"/>
+  <text x="16" y="150" font-family="'IBM Plex Mono', monospace" font-size="15" font-weight="500" fill="#a9412a">2 · INSIDE 1 STEP: EVERY BANK HOLDS ALL COLUMNS FOR ITS 256 ROWS (2 KB DRAM ROWS)</text>
+
+  <!-- Column headers -->
+  <text x="16" y="178" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">Bank (32-row runs)</text>
+  <text x="275" y="178" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">Word 0..15</text>
+  <text x="455" y="178" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">Word 16..23</text>
+  <text x="580" y="178" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">Word 24..31</text>
+  <text x="705" y="178" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">Word 32..39</text>
+  <text x="818" y="178" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#4d4940">More cols</text>
+
+  <!-- Bank 0 row -->
+  <text x="16" y="212" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">B0 · 0–31, 512–…</text>
+  <rect x="195" y="188" width="194" height="36" rx="2" fill="#d4573a"/>
+  <text x="292" y="211" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">shipdate (16b)</text>
+  <rect x="395" y="188" width="120" height="36" rx="2" fill="#2e716c"/>
+  <text x="455" y="211" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">olow (8b)</text>
+  <rect x="521" y="188" width="118" height="36" rx="2" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="580" y="211" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">disc (8b)</text>
+  <rect x="645" y="188" width="118" height="36" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="704" y="211" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">qty (8b)</text>
+  <rect x="769" y="188" width="94" height="36" rx="2" fill="#fbf7ee" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="816" y="211" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#4d4940">…</text>
+
+  <!-- Bank 1 row -->
+  <text x="16" y="258" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">B1 · 32–63, 544–…</text>
+  <rect x="195" y="234" width="194" height="36" rx="2" fill="#d4573a"/>
+  <text x="292" y="257" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">shipdate (16b)</text>
+  <rect x="395" y="234" width="120" height="36" rx="2" fill="#2e716c"/>
+  <text x="455" y="257" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">olow (8b)</text>
+  <rect x="521" y="234" width="118" height="36" rx="2" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="580" y="257" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">disc (8b)</text>
+  <rect x="645" y="234" width="118" height="36" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="704" y="257" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">qty (8b)</text>
+  <rect x="769" y="234" width="94" height="36" rx="2" fill="#fbf7ee" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="816" y="257" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#4d4940">…</text>
+
+  <!-- Ellipsis -->
+  <text x="525" y="294" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" fill="#4d4940">⋮   Banks 2 .. 14 identical word offsets (all 16 run in lockstep)   ⋮</text>
+
+  <!-- Bank 15 row -->
+  <text x="16" y="334" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#26241f">B15 · 480–511, …</text>
+  <rect x="195" y="310" width="194" height="36" rx="2" fill="#d4573a"/>
+  <text x="292" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">shipdate (16b)</text>
+  <rect x="395" y="310" width="120" height="36" rx="2" fill="#2e716c"/>
+  <text x="455" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">olow (8b)</text>
+  <rect x="521" y="310" width="118" height="36" rx="2" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.5"/>
+  <text x="580" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">disc (8b)</text>
+  <rect x="645" y="310" width="118" height="36" rx="2" fill="#ddd5c4" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="704" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#26241f">qty (8b)</text>
+  <rect x="769" y="310" width="94" height="36" rx="2" fill="#fbf7ee" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="816" y="333" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#4d4940">…</text>
+
+  <!-- Highlight callout inside Level 2 -->
+  <text x="16" y="375" font-family="'Source Serif 4', serif" font-size="16" fill="#26241f"><tspan font-weight="600" fill="#a9412a">Why 32-row runs?</tspan> Word 0 across 16 banks reads <tspan font-weight="600">rows 0–511 contiguously</tspan> (essential for 256-bit join windows!).</text>
+
+  <!-- Contrast footer bar inside SVG -->
+  <rect x="0" y="406" width="878" height="50" rx="3" fill="#ebe3d3" stroke="#8c8577" stroke-width="1.2"/>
+  <text x="439" y="427" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13.5" font-weight="500" fill="#26241f">VS. ISCA ’26 BLIMP (PIMDT): NO DDR4 BYTE-SWIZZLE · NO COARSE SINGLE-COL CHUNKS</text>
+  <text x="439" y="447" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#4d4940">Each bank’s bit k of Mask M always aligns with the exact same row k across every column</text>
+</svg>
+</div>
+<div class="col grow" style="gap:16px; justify-content:space-between">
+<p class="label rust">How filtering (PCMP) runs on SieveTile</p>
+<div class="step fadein" style="--i:1">
+<p class="stepnum bg-mustard">1</p>
+<div class="col grow" style="gap:3px">
+<p class="label" style="color:#8a6a10">Broadcast bounds (PWGB)</p>
+<p class="body">Send <code>lo</code>, <code>hi</code>, lane width (8/16/32b), and mask op (<code>SET</code> / <code>AND</code>) once to all 16 banks.</p>
+</div>
+</div>
+<div class="step fadein" style="--i:2">
+<p class="stepnum bg-coral">2</p>
+<div class="col grow" style="gap:3px">
+<p class="label rust">Compare in lockstep (PCMP)</p>
+<p class="body">Open 1 DRAM row; test 16 or 32 rows per 256-bit word (<code>lo ≤ X_i ≤ hi</code>) → write pass bits into <code>M</code>.</p>
+</div>
+</div>
+<div class="step fadein" style="--i:3">
+<p class="stepnum bg-coral">3</p>
+<div class="col grow" style="gap:3px">
+<p class="label rust">Chain columns locally (AND)</p>
+<p class="body">Next predicate (e.g., <code>disc</code>, <code>qty</code>) <strong>ANDs</strong> straight into <code>M</code> on the same open row — zero row misses.</p>
+</div>
+</div>
+<div class="step fadein" style="--i:4">
+<p class="stepnum bg-teal">4</p>
+<div class="col grow" style="gap:3px">
+<p class="label" style="color:#2e716c">Stream mask out (PRD)</p>
+<p class="body">Return <code>M</code> (<strong>1 bit/row</strong> = 512 B per 4,096 rows) to the GPU.</p>
+</div>
+</div>
+</div>
+</div>
+<p class="footer">SieveTile: 24 ch × 16 banks = 384 banks · wide tables (e.g. lineitem) span 4 aligned 2 KB rows/step; queries open only filtered rows</p>
+<aside>About 45 seconds. Before we look at query plans and joins, how is the data actually arranged in DRAM, and how does a filter run? We call our GDDR7 storage layout SieveTile, and it is fundamentally different from BLIMP's PIMDT in ISCA 2026. BLIMP has to byte-unswizzle DDR4 words and spread huge single-column chunks across independent RISC-V cores. SieveTile has zero byte-swizzle because each GDDR7 bank natively reads a full 256-bit word. We slice the table into 4,096-row steps — matching 16 banks times the 256-bit mask M — striped across all 24 channels so sorted range gathers and appends stay balanced. Inside a step, every bank holds ALL columns for its own 256 rows, packed columnarly into aligned 2 KB DRAM rows, dealt in 32-row runs so one lockstep command reads 512 strictly contiguous rows. Running a filter is then four simple steps on the right: broadcast lo and hi bounds, open one row and run lockstep PCMP comparisons into mask M, AND additional columns right into M on the same open row, and stream out just 1 bit per row.</aside>
+</section>

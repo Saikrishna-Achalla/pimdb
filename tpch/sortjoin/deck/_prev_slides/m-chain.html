@@ -1,0 +1,30 @@
+<section id="m-chain" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Chaining</p>
+<h2 class="title">The same trick one level up: the bank filters orders too</h2>
+</div>
+<div class="col rise" style="gap:16px; --i:0">
+<div class="row" style="gap:12px; align-items:stretch">
+<div class="card grow" style="padding:20px; gap:8px; box-shadow:none"><p class="tag teal">GPU</p><p class="body">customer filter → customer windows</p></div>
+<p class="arrow" style="width:40px; padding-top:40px">→</p>
+<div class="card grow hot" style="padding:20px; gap:8px; box-shadow:none"><p class="tag coral">Bank</p><p class="body">orders scan: date compare + customer window → order bitmap</p></div>
+<p class="arrow" style="width:40px; padding-top:40px">→</p>
+<div class="card grow" style="padding:20px; gap:8px; box-shadow:none"><p class="tag teal">GPU</p><p class="body">cut order windows</p></div>
+<p class="arrow" style="width:40px; padding-top:40px">→</p>
+<div class="card grow hot" style="padding:20px; gap:8px; box-shadow:none"><p class="tag coral">Bank</p><p class="body">lineitem scan: ship date + order window</p></div>
+<p class="arrow" style="width:40px; padding-top:40px">→</p>
+<div class="card grow" style="padding:20px; gap:8px; box-shadow:none"><p class="tag teal">GPU</p><p class="body">compact, gather, group</p></div>
+</div>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="col grow" style="gap:20px">
+<div class="col fadein" style="gap:6px; --i:1"><p class="label rust">Why it works</p><p class="body">The key hierarchy is customer → orders → lineitem. Store orders sorted by customer and lineitem by order, and every link is a sorted key.</p></div>
+<div class="col fadein" style="gap:6px; --i:2"><p class="label rust">One load-time rule</p><p class="body">The sort follows the schema’s keys, the same for every query. The GPU-only baseline uses the same sorted tables.</p></div>
+</div>
+<div class="col grow" style="gap:20px">
+<div class="col fadein" style="gap:6px; --i:3"><p class="label rust">Each bank scan is its own PIM phase</p><p class="body">Each pays two mode switches and two GPU hand-offs; all are in the timings.</p></div>
+<div class="col fadein" style="gap:6px; --i:4"><p class="label rust">A gate picks the path</p><p class="body">GPU only, one bank scan, or the chain, from table statistics and the command plan, never the query name.</p></div>
+</div>
+</div>
+<aside>About 60 seconds. The same trick works one level up. Q3 also filters customers on market segment. The key hierarchy in TPC-H is customer, then orders, then lineitem. If orders are stored sorted by customer, and lineitem follows its orders, every link is a sorted key, so every link can use windows. The chain then is: the GPU filters the 1.5 million customers and cuts customer windows; the bank scans orders, comparing the date and looking up each order's customer in the window, which gives the order bitmap; the GPU cuts that into order windows; the bank scans lineitem as before; and the GPU finishes. The sort is one rule applied at load time, following the schema's keys, and the GPU-only baseline gets the same sorted tables, which made it faster too. Every bank scan is its own PIM phase, paying two mode switches and two hand-offs, and those are charged. A small gate picks between GPU only, one bank scan and the chain, using only table statistics and the command plan.</aside>
+</section>

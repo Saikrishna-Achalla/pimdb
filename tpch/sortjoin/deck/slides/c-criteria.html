@@ -1,0 +1,31 @@
+<section id="c-criteria" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts</p>
+<h2 class="title">Which operators belong in PIM vs. GPU?</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div style="box-sizing:border-box; width:1080px; display:flex; flex-direction:column; gap:18px; flex:0 0 auto; min-height:660px; padding:28px 32px; background:#fbf7ee; border:2px solid #8c8577; border-radius:2px; margin:0; --i:0" class="card rise">
+      <p style="flex:0 0 auto; font-family:'IBM Plex Mono', 'Courier New', monospace; font-size:24px; font-weight:500; line-height:1.2; letter-spacing:2px; text-transform:uppercase; margin:0" class="label">PIM-amenability criteria (Membrane, ACM TACO 2025)</p>
+      <table style="box-sizing:border-box; width:1010px; flex:0 0 auto; font-family:'Source Serif 4', Georgia, serif; font-size:25px; line-height:1.2; margin:0" class="tbl">
+        <tr><th style="padding:13px 8px; width:49%">Criterion</th><th style="padding:13px 8px; width:17%; text-align:center">Filter</th><th style="padding:13px 8px; width:17%; text-align:center">Aggregate</th><th style="padding:13px 8px; width:17%; text-align:center">Hash Join</th></tr>
+        <tr><td style="padding:13px 8px">1 · Memory-bound<br>Stalls on DRAM bandwidth, not ALU compute</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td></tr>
+        <tr><td style="padding:13px 8px">2 · Low cache reuse<br>Single-pass streaming; caches don’t help</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td></tr>
+        <tr><td style="padding:13px 8px">3 · Localized operands<br>Each bank tests its own rows independently</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td></tr>
+        <tr><td style="padding:13px 8px">4 · Aligned data parallelism<br>All 16 banks run the same command in lockstep</td><td style="padding:13px 8px; text-align:center; color:#2e716c">✓</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td><td style="padding:13px 8px; text-align:center; color:#a9412a">✗</td></tr>
+        <tr><td style="padding:13px 8px">Target hardware</td><td style="padding:13px 8px; text-align:center">Bank</td><td style="padding:13px 8px; text-align:center">GPU</td><td style="padding:13px 8px; text-align:center">GPU</td></tr>
+      </table>
+    </div>
+<div class="col grow" style="gap:20px; justify-content:space-between">
+<div class="card fadein" style="padding:24px; gap:10px; box-shadow:none; --i:1">
+<p class="label rust">Sieve’s 5th check · Cost Gate</p>
+<p class="body">Even a PIM-friendly filter only wins when the table is <strong>large</strong> and <strong>selective</strong> enough to beat PIM mode-switch + hand-off overhead.</p>
+<p class="body muted">Small dimension tables (e.g., 1.5 M <code>customer</code>) or high-pass-rate scans stay on the GPU.</p>
+</div>
+<div class="card hot fadein" style="padding:24px; gap:10px; box-shadow:none; --i:2">
+<p class="label rust">The twist Sieve adds</p>
+<p class="body">Classic hash joins fail criteria 2–4 — <strong>unless</strong> we turn the join into a bank-local <em>semi-join</em> filter using sorted keys.</p>
+</div>
+</div>
+</div>
+<aside>About 65 seconds. How do we decide what runs in the banks versus on the GPU? The Membrane paper in ACM TACO 2025 lays out four clear criteria for PIM amenability. An operator belongs in PIM only if it is memory-bound, has low cache reuse (a single streaming pass), operates locally inside each bank without cross-bank traffic, and has aligned lockstep parallelism. Filters pass all four — so they go to the bank. Aggregates and hash joins need cross-bank communication, random lookups, and L2 cache reuse — so they stay on the GPU. On top of those four rules, Sieve adds a lightweight cost gate: small tables or unselective scans stay on the GPU to avoid PIM mode-switch overhead. And Sieve's main contribution is turning semi-joins into bank-local filters so they satisfy all four criteria too.</aside>
+</section>

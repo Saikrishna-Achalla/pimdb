@@ -1,0 +1,24 @@
+<section id="q-why" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 1 · The problem</p>
+<h2 class="title">A bank can test its own rows, but not “is this row’s order in the set?”</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:820px; padding:32px; gap:20px; --i:0">
+<p class="label">What one bank’s PU gets per command</p>
+<div class="row" style="gap:6px">
+<p class="chip coral grow">8b</p><p class="chip coral grow">8b</p><p class="chip coral grow">8b</p><p class="chip coral grow">8b</p><p class="chip sand grow">…</p><p class="chip coral grow">8b</p>
+</div>
+<p class="body">One 256-bit column word: 32 one-byte values (or 16 × 16 b, 8 × 32 b). All 16 banks of a channel run the same command at once.</p>
+<p class="body">A compare against a constant fits: <span style="color:#a9412a">l_shipdate &gt; date</span> ✓</p>
+<p class="body">The join does not: order keys are spread over 15 M orders, so each bank would need the whole 1.9 MB order bitmap.</p>
+</div>
+<div class="col grow" style="gap:22px">
+<p class="label">Two known ways out, both ruled out here</p>
+<div class="card fadein" style="padding:24px; gap:8px; box-shadow:none; --i:1"><p class="h3">Copy the column</p><p class="body">Store o_orderdate inside lineitem at load time (Membrane, TACO 2025). The load has to know which WHERE columns the queries will use.</p></div>
+<div class="card fadein" style="padding:24px; gap:8px; box-shadow:none; --i:2"><p class="h3">A core in every bank</p><p class="body">A RISC-V core per bank runs a hash probe (BLIMP, ISCA 2026, DDR4). GDDR7 and HBM banks have no room for one.</p></div>
+<div class="strip fadein" style="--i:3"><p class="body">Here: keep the tables as they are, sorted by their join key, and send each command a 256-bit slice of the bitmap.</p></div>
+</div>
+</div>
+<aside>About 60 seconds. What the bank can and can't do. Each PU sees one 256-bit column word per command: 32 one-byte values, or 16 two-byte or 8 four-byte values, and all 16 banks of a channel do the same command in lockstep. Comparing a column against a constant fits easily, so the ship-date filter is fine. The join doesn't fit: a lineitem row passes only if its order is in the set of passing orders, and order keys spread over 15 million orders, so each bank would need the whole 1.9 megabyte bitmap. There are two known ways around this. Membrane, in TACO 2025, copies the order date into lineitem when the data is loaded; that works, but the loader must know which WHERE columns the queries will use. The ISCA 2026 BLIMP paper puts a RISC-V core in every DDR4 bank and probes a hash table; GDDR7 and HBM have no room for a core per bank. This work does neither: the tables stay as they are, only sorted by the key that joins them, and every command brings its own small slice of the bitmap.</aside>
+</section>

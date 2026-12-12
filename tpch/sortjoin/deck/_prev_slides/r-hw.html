@@ -1,0 +1,28 @@
+<section id="r-hw" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 3 · Hardware</p>
+<h2 class="title">The join adds nothing to the bank</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:1060px; padding:32px; gap:18px; --i:0">
+<p class="label">What each piece costs</p>
+<table class="tbl" style="font-size:26px">
+<tr><th style="width:36%">Piece</th><th style="width:22%">Where</th><th style="width:42%">Cost</th></tr>
+<tr><td>PU with set-select</td><td>each bank</td><td>unchanged: same unit as for filters</td></tr>
+<tr><td>Window unit (optional)</td><td>each controller</td><td>1.07 K gates, 512 B buffer</td></tr>
+<tr><td>Early row switch</td><td>command order</td><td>no area; steps 13–23 % shorter</td></tr>
+<tr><td>Direct-load flag (optional)</td><td>PU decoder</td><td>+200 gates; Q3 step 226 → 188</td></tr>
+</table>
+<div class="grow"></div>
+<p class="body muted">Gate counts from synthesis (Yosys/ABC, Nangate45). The PU itself is 20.2 K gate equivalents in SAED14.</p>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="label">Tried at other levels, not kept</p>
+<div class="col fadein" style="gap:6px; --i:1"><p class="label rust">Set memory per channel</p><p class="body">0.6–11 % of the die, no time saved.</p></div>
+<div class="col fadein" style="gap:6px; --i:2"><p class="label rust">Compaction above the bank</p><p class="body">Sees data at bus speed; loses above about 2 % survivors.</p></div>
+<div class="col fadein" style="gap:6px; --i:3"><p class="label rust">Per-bank packing</p><p class="body">Faster, but doubles the PU.</p></div>
+<div class="strip fadein" style="--i:4"><p class="body">Only the bank sees data faster than the bus, so the logic stays there.</p></div>
+</div>
+</div>
+<aside>About 45 seconds. The hardware side. The bank's PU is the set-select build already used for filters: the join added nothing to it. If the GPU should not cut windows, an optional unit of about a thousand gates per memory controller, with a 512-byte buffer, can do it from L2. The early row switch is only a change in command order: the next row opens while the mask is still being read, and scans get 13 to 23 percent shorter with no area. An optional flag in the PU's decoder, 200 gates, loads the window straight into the set-select and shortens Q3's step from 226 to 188 cycles. We also tried logic at the channel, die and controller levels: storing the set per channel costs up to 11 percent of the die and saves no time; compacting above the bank sees data only at bus speed; packing results per bank is faster but doubles the PU. The reason is the same each time: only the bank reads data faster than the bus.</aside>
+</section>

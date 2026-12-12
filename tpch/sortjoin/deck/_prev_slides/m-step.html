@@ -1,0 +1,26 @@
+<section id="m-step" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Inside the bank</p>
+<h2 class="title">One step: 4,096 rows per channel, about 60 commands</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:1000px; padding:32px; gap:14px; --i:0">
+<p class="label">Commands per step, Q3 lineitem scan</p>
+<div class="step"><p class="chip mustard" style="width:110px">9 ×</p><p class="mono" style="width:190px">PWGB</p><p class="body grow">write 8 windows and the date bound into the channel buffer</p></div>
+<div class="step"><p class="chip coral" style="width:110px">8 ×</p><p class="mono" style="width:190px">PLD GB</p><p class="body grow">every bank loads a window into its PU</p></div>
+<div class="step"><p class="chip coral" style="width:110px">16 ×</p><p class="mono" style="width:190px">PCMP</p><p class="body grow">compare l_shipdate (16-bit) with the bound</p></div>
+<div class="step"><p class="chip coral" style="width:110px">8 ×</p><p class="mono" style="width:190px">PSEL</p><p class="body grow">look up each row’s low byte in the window, AND</p></div>
+<div class="step"><p class="chip ink" style="width:110px">16 ×</p><p class="mono" style="width:190px">PRD</p><p class="body grow">read the mask out, 1 bit per row</p></div>
+<div class="grow"></div>
+<p class="body muted">Plus one config write and the row opens. 611 steps on the slowest of 24 channels.</p>
+</div>
+<div class="col grow" style="justify-content:space-between">
+<div class="stat rise" style="--i:1"><div class="statrow"><p class="statnum">226</p><p class="lead">clock cycles per step (257 before the early row switch)</p></div></div>
+<div class="stat rise" style="--i:2"><div class="statrow"><p class="statnum">79 µs</p><p class="lead">whole lineitem scan, 60 M rows</p></div></div>
+<div class="stat rise" style="--i:3"><div class="statrow"><p class="statnum">6 %</p><p class="lead">of the step’s bus time carries windows</p></div></div>
+<div class="stat rise" style="--i:4"><div class="statrow"><p class="statnum">0</p><p class="lead">errors: RTL replay, 476,849 commands, real data</p></div></div>
+</div>
+</div>
+<p class="footer">Ramulator 2.1 GDDR7 PIM, tCK 0.571 ns · same PU as for filters; nothing added for the join</p>
+<aside>About 60 seconds. What one step looks like in the bank for Q3. A step covers 4,096 lineitem rows per channel. The controller writes 8 windows and the date bound into the channel's buffer. Each bank loads a window into its PU, compares 16 words of ship dates against the bound, then does 8 set-select lookups, one per word of low bytes, and ANDs the results. Finally 16 reads bring the mask out. With the early row switch, where the next row opens while the mask is still being read, a step takes 226 clock cycles, down from 257. The slowest of the 24 channels needs 611 steps, so the whole 60-million-row scan takes 79 microseconds. The windows use only 6 percent of the step's bus time; what the join really costs is command slots. The RTL of the PU was replayed on real windows and real rows, nearly half a million commands, with zero mismatches. The PU is the same one used for filters; the join added nothing to it.</aside>
+</section>

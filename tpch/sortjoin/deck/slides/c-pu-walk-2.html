@@ -1,0 +1,166 @@
+<section id="c-pu-walk-2" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · Key Concepts</p>
+<h2 class="title">Running TPC-H Q3 through the PU</h2>
+</div>
+<div class="row grow" style="gap:32px">
+<div class="card" style="width:500px; padding:20px 24px; gap:10px; --i:0">
+<p class="label">Query plan, built bottom-up</p>
+<div style="position:relative; width:448px; height:439px">
+<div style="position:absolute; left:0; top:0; width:448px; height:439px"><svg viewBox="0 0 480 470" aria-label="Plan step 1" style="width:448px; height:439px; display:block"><line x1="85" y1="408" x2="85" y2="374" stroke="#8c8577" stroke-width="2.5"/><polygon points="85.0,374.0 80.0,384.0 90.0,384.0" fill="#8c8577"/><line x1="110" y1="316" x2="150" y2="276" stroke="#8c8577" stroke-width="2.5"/><polygon points="150.0,276.0 139.4,279.5 146.5,286.6" fill="#8c8577"/><rect x="10" y="410" width="150" height="50" rx="4" fill="#ddd5c4" stroke="#8c8577" stroke-width="2"/><text x="85.0" y="441.0" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">Scan customer</text><rect x="10" y="318" width="150" height="54" rx="4" fill="#fbf7ee" stroke="#d4573a" stroke-width="2"/><text x="85.0" y="341" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">σ mktsegment</text><text x="85.0" y="361" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="15" fill="#4d4940">= 'BUILDING'</text></svg></div>
+</div>
+</div>
+<div class="col grow" style="gap:24px">
+<div class="card" style="padding:20px 24px; gap:10px; --i:1">
+<div style="position:relative; width:1080px; height:490px">
+<svg viewBox="0 0 1120 508" aria-label="PU block diagram" style="width:1080px; height:490px; display:block">
+  <defs>
+    <marker id="pa-ink" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#26241f"/>
+    </marker>
+    <marker id="pa-coral" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#d4573a"/>
+    </marker>
+    <marker id="pa-teal" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#2e716c"/>
+    </marker>
+    <marker id="pa-gold" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#b38a17"/>
+    </marker>
+  </defs>
+
+  <!-- Stage 1 & Stage 2 background enclosures -->
+  <rect x="192" y="10" width="114" height="456" rx="5" fill="#f4eee2" stroke="#8c8577" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="249" y="30" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#4d4940">STAGE 1</text>
+
+  <rect x="316" y="10" width="606" height="456" rx="5" fill="#f4eee2" stroke="#d4573a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="619" y="30" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#a9412a">STAGE 2 · COMPUTE &amp; MASK UPDATE</text>
+
+
+  <!-- Wires -->
+  <path d="M 164,142 L 204,142" fill="none" stroke="#26241f" stroke-width="2.5" marker-end="url(#pa-ink)"/>
+  <path d="M 294,142 L 352,142" fill="none" stroke="#26241f" stroke-width="2.5" marker-end="url(#pa-ink)"/>
+  <path d="M 326,142 L 326,356 L 352,356" fill="none" stroke="#26241f" stroke-width="2.5" marker-end="url(#pa-ink)"/>
+
+  <!-- GB fanout to cfg & V -->
+  <path d="M 164,338 L 244,338 L 244,226 L 352,226" fill="none" stroke="#b38a17" stroke-width="2.5" marker-end="url(#pa-gold)"/>
+  <path d="M 164,338 L 282,338 L 282,290 L 352,290" fill="none" stroke="#b38a17" stroke-width="2.5" marker-end="url(#pa-gold)"/>
+  <path d="M 464,198 L 464,186" fill="none" stroke="#b38a17" stroke-width="2" marker-end="url(#pa-gold)"/>
+  <path d="M 464,316 L 464,328" fill="none" stroke="#b38a17" stroke-width="2" marker-end="url(#pa-gold)"/>
+
+  <!-- Filter & Join to MUX -> pu_slot -> M -> PRD -> Out -->
+  <path d="M 568,142 L 606,142 L 606,208 L 620,208" fill="none" stroke="#d4573a" stroke-width="2.5" marker-end="url(#pa-coral)"/>
+  <path d="M 568,358 L 606,358 L 606,250 L 620,250" fill="none" stroke="#2e716c" stroke-width="2.5" marker-end="url(#pa-teal)"/>
+  <path d="M 670,229 L 690,229" fill="none" stroke="#d4573a" stroke-width="2.5" marker-end="url(#pa-coral)"/>
+  <path d="M 796,229 L 814,229" fill="none" stroke="#d4573a" stroke-width="2.5" marker-end="url(#pa-coral)"/>
+
+  <!-- M <-> M1 (PMC) -->
+  <path d="M 872,278 L 872,346" fill="none" stroke="#2e716c" stroke-width="2.5" marker-end="url(#pa-teal)"/>
+  <path d="M 854,346 L 854,278" fill="none" stroke="#2e716c" stroke-width="2.5" marker-end="url(#pa-teal)"/>
+
+  <!-- M -> PRD -> Read Bus -->
+  <path d="M 914,229 L 940,229" fill="none" stroke="#d4573a" stroke-width="2.5" marker-end="url(#pa-coral)"/>
+  <path d="M 990,216 L 1016,216" fill="none" stroke="#d4573a" stroke-width="2.5" marker-end="url(#pa-coral)"/>
+
+  <!-- Blocks -->
+  <rect x="10" y="90" width="154" height="104" rx="4" fill="#ddd5c4" stroke="#8c8577" stroke-width="2"/>
+  <text x="87" y="134" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13.5" font-weight="500" fill="#26241f">Bank Row Buf</text>
+  <text x="87" y="158" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13.5" fill="#4d4940">2 KB open row</text>
+
+  <rect x="10" y="280" width="154" height="114" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="2"/>
+  <text x="87" y="308" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13.5" font-weight="500" fill="#26241f">Global Buffer</text>
+  <text x="87" y="330" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13" fill="#4d4940">Channel broadcast</text>
+  <text x="87" y="354" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#8a6a10">w0: lo/hi + cfg</text>
+  <text x="87" y="374" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#8a6a10">w1..63: windows</text>
+
+  <!-- X reg -->
+  <rect x="210" y="100" width="84" height="84" rx="4" fill="#fbf7ee" stroke="#26241f" stroke-width="2"/>
+  <text x="252" y="136" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#26241f">X reg</text>
+  <text x="252" y="158" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#4d4940">256 b</text>
+
+  <!-- pu_filter -->
+  <rect x="358" y="90" width="210" height="92" rx="4" fill="#fbf7ee" stroke="#d4573a" stroke-width="2"/>
+  <text x="463" y="128" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#a9412a">pu_filter</text>
+  <text x="463" y="152" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#26241f">Cmp A: X≥lo · B: X≤hi</text>
+
+  <!-- pu_cfg -->
+  <rect x="358" y="200" width="210" height="50" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.8"/>
+  <text x="463" y="222" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#26241f">lo / hi + cfg (pu_cfg)</text>
+  <text x="463" y="240" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#4d4940">64b + 64b + 6b = 134 b</text>
+
+  <!-- V reg -->
+  <rect x="358" y="264" width="210" height="50" rx="4" fill="#f0dfa8" stroke="#b38a17" stroke-width="1.8"/>
+  <text x="463" y="286" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#26241f">V reg (256-bit window)</text>
+  <text x="463" y="304" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#4d4940">256 b</text>
+
+  <!-- pu_join -->
+  <rect x="358" y="330" width="210" height="106" rx="4" fill="#fbf7ee" stroke="#2e716c" stroke-width="2"/>
+  <text x="463" y="356" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#2e716c">pu_join</text>
+  <text x="463" y="379" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#26241f">Hit: V[FK id − first id]</text>
+  <text x="463" y="401" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13.5" fill="#4d4940">Join window &amp; IN-set</text>
+  <text x="463" y="422" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#4d4940">+ Cmp C (col X vs V)</text>
+
+  <!-- Result MUX -->
+  <polygon points="626,188 670,204 670,254 626,270" fill="#fbf7ee" stroke="#8c8577" stroke-width="2"/>
+  <text x="648" y="234" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="#26241f">MUX</text>
+
+  <!-- pu_slot -->
+  <rect x="694" y="176" width="102" height="106" rx="4" fill="#fbf7ee" stroke="#d4573a" stroke-width="2"/>
+  <text x="745" y="204" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#a9412a">pu_slot</text>
+  <text x="745" y="226" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13" fill="#4d4940">Places slice</text>
+  <text x="745" y="244" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13" fill="#4d4940">into M slot</text>
+  <text x="745" y="266" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" font-weight="500" fill="#26241f">SET/AND/OR</text>
+
+  <!-- M reg -->
+  <rect x="820" y="182" width="94" height="94" rx="4" fill="#d4573a"/>
+  <text x="867" y="214" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">M reg</text>
+  <text x="867" y="236" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#f0dfa8">256 b</text>
+  <text x="867" y="258" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13" fill="#fbf7ee">1 bit / row</text>
+
+  <!-- M1 reg -->
+  <rect x="820" y="350" width="94" height="84" rx="4" fill="#26241f"/>
+  <text x="867" y="380" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14.5" font-weight="500" fill="#fbf7ee">M1 reg</text>
+  <text x="867" y="400" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#f0dfa8">256 b</text>
+  <text x="867" y="420" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="12.5" fill="#ddd5c4">OR scratch</text>
+
+  <!-- PRD mux -->
+  <polygon points="946,178 990,192 990,240 946,254" fill="#fbf7ee" stroke="#d4573a" stroke-width="2"/>
+  <text x="968" y="221" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" font-weight="500" fill="#26241f">MUX</text>
+
+  <!-- GPU Read Bus -->
+  <rect x="1020" y="170" width="92" height="94" rx="4" fill="#2e716c"/>
+  <text x="1066" y="206" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">Read Bus</text>
+  <text x="1066" y="228" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13.5" fill="#f4eee2">to GPU</text>
+  <text x="1066" y="249" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#f0dfa8">256 b</text>
+</svg>
+<div style="position:absolute; left:0; top:0; width:1080px; height:490px; background:rgba(251,247,238,0.68)"></div>
+<div style="position:absolute; left:0; top:0; width:1080px; height:490px"><svg viewBox="0 0 1120 508" aria-label="Step 2 path" style="width:1080px; height:490px; display:block"><path d="M 914,229 L 940,229" fill="none" stroke="#d4573a" stroke-width="12" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 914,229 L 940,229" fill="none" stroke="#d4573a" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>
+<path d="M 990,216 L 1016,216" fill="none" stroke="#d4573a" stroke-width="12" stroke-opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 990,216 L 1016,216" fill="none" stroke="#d4573a" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>
+  <rect x="820" y="182" width="94" height="94" rx="4" fill="#d4573a"/>
+  <text x="867" y="214" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="16" font-weight="500" fill="#fbf7ee">M reg</text>
+  <text x="867" y="236" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#f0dfa8">256 b</text>
+  <text x="867" y="258" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13" fill="#fbf7ee">1 bit / row</text>
+  <polygon points="946,178 990,192 990,240 946,254" fill="#fbf7ee" stroke="#d4573a" stroke-width="2"/>
+  <text x="968" y="221" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" font-weight="500" fill="#26241f">MUX</text>
+  <rect x="1020" y="170" width="92" height="94" rx="4" fill="#2e716c"/>
+  <text x="1066" y="206" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="500" fill="#fbf7ee">Read Bus</text>
+  <text x="1066" y="228" text-anchor="middle" font-family="'Source Serif 4', serif" font-size="13.5" fill="#f4eee2">to GPU</text>
+  <text x="1066" y="249" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12.5" fill="#f0dfa8">256 b</text>
+
+<rect x="816" y="178" width="102" height="102" rx="6" fill="none" stroke="#d4573a" stroke-width="4"/>
+<rect x="938" y="172" width="60" height="88" rx="6" fill="none" stroke="#d4573a" stroke-width="4"/>
+<rect x="1016" y="166" width="100" height="102" rx="6" fill="none" stroke="#d4573a" stroke-width="4"/></svg></div>
+</div>
+</div>
+<div class="strip" style="height:104px; align-items:flex-start">
+<div style="position:relative; width:1036px; height:72px">
+
+<p class="body" style="position:absolute; left:0; top:0; width:1036px; height:72px; background:#ebe3d3"><b>2 · Send out.</b> The customer bitmask leaves over the read bus to the GPU.</p>
+</div>
+</div>
+</div>
+</div>
+<aside>That bitmask goes out over the read bus to the GPU.</aside>
+</section>

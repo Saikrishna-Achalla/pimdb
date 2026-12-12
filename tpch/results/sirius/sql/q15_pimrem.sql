@@ -1,0 +1,83 @@
+CREATE VIEW stream AS SELECT * FROM read_parquet(['/home/sai/cs254_project/tpch/results/sirius/sql/q15_stream.parquet']);
+CREATE VIEW supplier AS SELECT * FROM read_parquet(['/home/sai/cs254_project/sirius/test_datasets/tpch_parquet_sf10/supplier/part.0.parquet']);
+.print __PIN_BEGIN__
+CALL pin_table('/home/sai/cs254_project/tpch/results/sirius/sql/q15_stream.parquet', tier='gpu', name='stream', cols=['suppkey','price','disc']);
+CALL pin_table('/home/sai/cs254_project/sirius/test_datasets/tpch_parquet_sf10/supplier/*.parquet', tier='gpu', name='supplier', cols=['s_suppkey','s_name','s_address','s_phone']);
+.print __PIN_END__
+.mode csv
+.timer on
+.print __ITER__ 1
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 2
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 3
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 4
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 5
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 6
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 7
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 8
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 9
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 10
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 11
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 12
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 13
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 14
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;
+.print __ITER__ 15
+with revenue as (select suppkey as supplier_no, sum(price::BIGINT * (100 - disc)) as total_e4
+  from stream group by supplier_no)
+select s_suppkey, s_name, s_address, s_phone, total_e4 from supplier, revenue
+where s_suppkey = supplier_no and total_e4 = (select max(total_e4) from revenue) order by s_suppkey;

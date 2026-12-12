@@ -1,0 +1,28 @@
+<section id="m-where" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · The mapping</p>
+<h2 class="title">Each part of the query, and where it runs</h2>
+</div>
+<div class="row grow" style="gap:32px">
+<div class="card grow rise" style="padding:28px; gap:16px; --i:0">
+<p class="tag teal">GPU</p>
+<div class="col" style="gap:4px"><p class="label" style="color:#2e716c">2 · o_orderdate &lt; date</p><p class="body">Filter orders, write the order bitmap (1.9 MB, stays in L2)</p></div>
+<div class="col" style="gap:4px"><p class="label" style="color:#2e716c">Cut windows</p><p class="body">One 256-bit slice per 512 lineitem rows: 117 K windows, 3.75 MB</p></div>
+<div class="col" style="gap:4px"><p class="label" style="color:#2e716c">4 · SUM … GROUP BY</p><p class="body">Compact the survivors, gather price and discount, sum per order</p></div>
+</div>
+<div class="card grow rise" style="padding:28px; gap:16px; --i:1">
+<p class="tag mustard">Memory controller</p>
+<div class="col" style="gap:4px"><p class="label" style="color:#8a6a10">Enter PIM mode</p><p class="body">Mode-register write, 150 ns, and again to leave</p></div>
+<div class="col" style="gap:4px"><p class="label" style="color:#8a6a10">3 · Ship the windows</p><p class="body">Each window rides as write data with its command, on the normal write path</p></div>
+<div class="col" style="gap:4px"><p class="label" style="color:#8a6a10">Optional unit</p><p class="body">1.07 K gates per channel can cut the windows from L2 instead of the GPU</p></div>
+</div>
+<div class="card grow hot rise" style="padding:28px; gap:16px; --i:2">
+<p class="tag coral">Bank PU, ×16 per channel</p>
+<div class="col" style="gap:4px"><p class="label rust">1 · l_shipdate &gt; date</p><p class="body">Compare each row’s date: 1 bit per row</p></div>
+<div class="col" style="gap:4px"><p class="label rust">3 · Join test</p><p class="body">Row’s low byte picks its bit in the window; AND into the same mask</p></div>
+<div class="col" style="gap:4px"><p class="label rust">Read out</p><p class="body">Bitmap of surviving rows, 1 bit per lineitem row (7.5 MB)</p></div>
+</div>
+</div>
+<div class="strip fadein" style="--i:3"><p class="body">lineitem’s columns never leave the DRAM. Only the 7.5 MB survivor bitmap and the survivors’ values cross the bus.</p></div>
+<aside>About 75 seconds. This is the slide to remember. The numbers are the four parts of the SQL from before. On the GPU, in teal: the filter on the order date writes the order bitmap, 1.9 megabytes, which stays in the GPU's L2 cache. A small kernel cuts it into windows, one 256-bit slice per 512 lineitem rows, 117 thousand windows or 3.75 megabytes for the whole table. And at the end the GPU does the arithmetic and grouping on the survivors. The memory controller, in mustard, puts the channel into PIM mode with a mode-register write, 150 nanoseconds each way, and sends each window as write data with its command, on the normal write path. Optionally, a unit of about a thousand gates per channel can cut the windows straight from L2 instead of the GPU kernel. In the bank, in coral: the PU compares each row's ship date, then uses the row's low byte to pick its bit in the window, which is the join test, and ANDs both into one mask. The mask is read out as a bitmap with one bit per lineitem row, 7.5 megabytes. lineitem's own columns never leave the DRAM.</aside>
+</section>

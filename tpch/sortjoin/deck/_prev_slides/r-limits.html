@@ -1,0 +1,33 @@
+<section id="r-limits" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 3 · Method</p>
+<h2 class="title">What is measured, simulated, checked, and not modelled</h2>
+</div>
+<div class="row grow" style="gap:32px">
+<div class="card grow rise" style="padding:28px; gap:14px; --i:0">
+<p class="tag teal">Measured</p>
+<p class="body">Every GPU kernel on the RTX 5070: median of 25 runs × 3, L2 scrubbed</p>
+<p class="body">GPU ↔ PIM hand-off: 6.1 µs</p>
+<p class="body">Baseline: the fastest GPU-only plan, same sorted tables</p>
+</div>
+<div class="card grow rise" style="padding:28px; gap:14px; --i:1">
+<p class="tag coral">Simulated</p>
+<p class="body">Bank scans: Ramulator 2.1 GDDR7 PIM, 24 channels, slowest channel</p>
+<p class="body">Mode switch: 2 × 150 ns per PIM phase</p>
+</div>
+<div class="card grow rise" style="padding:28px; gap:14px; --i:2">
+<p class="tag ink">Checked</p>
+<p class="body">Every bank bitmap and result against DuckDB</p>
+<p class="body">PU RTL replay: 476,849 commands, 0 errors</p>
+</div>
+<div class="card grow rise" style="padding:28px; gap:14px; --i:3">
+<p class="tag outline">Not modelled</p>
+<p class="body">All-bank activate limit</p>
+<p class="body">Energy</p>
+<p class="body">Appends, scale above SF10</p>
+<p class="body">Cost of the load-time sort</p>
+</div>
+</div>
+<div class="strip fadein" style="--i:4"><p class="body">The gate and the plans were tuned on the same 11 queries that are reported.</p></div>
+<aside>About 30 seconds. How the numbers were made. Every GPU kernel is measured on the RTX 5070, median of 25 runs, three times, with the L2 scrubbed in between; the hand-off between GPU and PIM is a measured 6.1 microseconds. The baseline is the fastest GPU-only plan we found on the same sorted tables. Bank scans are simulated in Ramulator 2.1 with GDDR7 PIM timing, 24 channels, taking the slowest channel, and each PIM phase pays two 150-nanosecond mode switches. Every bank bitmap and every result is checked against DuckDB, and the PU's RTL was replayed on real data with zero errors. Not modelled yet: the simulator has no limit on all-bank activates, and energy, appends, larger scale factors and the cost of the load-time sort are not measured. One more caveat: the gate and the plans were tuned on the same eleven queries reported here.</aside>
+</section>

@@ -1,0 +1,2084 @@
+[2026-12-11 11:15:52.545] [info] [sirius_context.cpp:2283] Loaded Sirius configuration from file: /home/sai/cs254_project/pim_exploration/sf10_all/scripts/sirius.yaml
+[2026-12-11 11:15:52.699] [info] [spill_chunked_converters.cpp:333] [spill] registered chunked GPU->HOST spill converter (copy_chunk_bytes = 1073741824)
+[2026-12-11 11:15:52.699] [info] [sirius_context.cpp:947] SiriusContext: topology summary — 1 GPU(s), 1 NUMA node(s), host='Kira.CS.UCLA.EDU'
+[2026-12-11 11:15:52.699] [info] [sirius_context.cpp:952]   GPU 0: NVIDIA GeForce RTX 5070 (numa=0, pci=00000000:01:00.0)
+[2026-12-11 11:15:52.767] [info] [telemetry_context.cpp:137] Telemetry context initialized (engine=siriusDB, 1 GPU device group(s))
+[2026-12-11 11:15:52.767] [warning] [sirius_context.cpp:971] SiriusContext: disk memory space is not configured; spilling GPU or HOST data to disk is disabled. If queries run out of GPU/HOST memory, downgrades to disk will not be possible.
+[2026-12-11 11:15:52.767] [info] [sirius_context.cpp:983] SiriusContext: 1 host memory space(s) created for 1 NUMA node(s)
+[2026-12-11 11:15:52.779] [info] [sirius_context.cpp:1053] SiriusContext: cuDF pinned memory resource configured (NUMA-aware, max slab 8192 B, fallback node=0)
+[2026-12-11 11:15:52.780] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-11 11:15:52.780] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-11 11:15:52.780] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-11 11:15:52.780] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-11 11:15:52.781] [info] [sirius_context.cpp:2231] Connection opened.
+[2026-12-11 11:15:52.781] [info] [sirius_context.cpp:2257] Extension loaded: sirius
+[2026-12-11 11:15:52.781] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=1 SQL: SET enable_duckdb_fallback = false;
+[2026-12-11 11:15:52.782] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=2 SQL: CREATE VIEW r_partsupp AS SELECT * FROM read_parquet(['/home/sai/cs254_project/tpch/full22/cache/rem/q11_r_partsupp.parquet']);
+[2026-12-11 11:15:52.782] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=3 SQL: CALL pin_table('/home/sai/cs254_project/tpch/full22/cache/rem/q11_r_partsupp.parquet', tier='gpu', name='r_partsupp', cols=['ps_partkey','ps_supplycost','ps_availqty']);
+[2026-12-11 11:15:52.783] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=1 query=3 outcome=-
+[2026-12-11 11:15:52.783] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=1 query=3 allocated=318767104 bytes peak=318767104 bytes free_blocks=768
+[2026-12-11 11:15:52.783] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=1 query=3 allocated=0 bytes peak=0 bytes reserved=0 bytes
+[2026-12-11 11:15:52.783] [info] [sirius_context.cpp:533] QueryBegin: pin_table
+[2026-12-11 11:15:52.849] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.849] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=1 query=3 allocated=320864256 bytes peak=320864256 bytes free_blocks=766
+[2026-12-11 11:15:52.849] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=1 query=3 allocated=3239680 bytes peak=16264064 bytes reserved=0 bytes
+[2026-12-11 11:15:52.849] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=1 query=3 outcome=ok
+[2026-12-11 11:15:52.850] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=4 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.864] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=3 query=4 outcome=-
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=3 query=4 allocated=320864256 bytes peak=320864256 bytes free_blocks=766
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=3 query=4 allocated=3239680 bytes peak=16264064 bytes reserved=0 bytes
+[2026-12-11 11:15:52.864] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.864] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.864] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.864] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.864] [info] [sirius_engine.cpp:253] query 3 telemetry_query=01a2668885a072b9a6bf898ca93e854e
+[2026-12-11 11:15:52.864] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=1 hits=0 h2d=0 miss=5 evictions=0]
+[2026-12-11 11:15:52.864] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.864] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.918] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.918] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=3 query=4 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.918] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=3 query=4 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.918] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=3 query=4 outcome=ok
+[2026-12-11 11:15:52.918] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.922] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=5 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.923] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=5 query=5 outcome=-
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=5 query=5 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=5 query=5 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.923] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.923] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.923] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.923] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.923] [info] [sirius_engine.cpp:253] query 5 telemetry_query=01a2668885db7786b6010d4ec45e09b6
+[2026-12-11 11:15:52.923] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.923] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.923] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.928] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.928] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=5 query=5 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.928] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=5 query=5 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.928] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=5 query=5 outcome=ok
+[2026-12-11 11:15:52.928] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.930] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=6 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.931] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=7 query=6 outcome=-
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=7 query=6 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=7 query=6 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.931] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.931] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.931] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.931] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.931] [info] [sirius_engine.cpp:253] query 7 telemetry_query=01a2668885e372cca16f6b405b8ce340
+[2026-12-11 11:15:52.931] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.931] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.931] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.934] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.934] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=7 query=6 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.934] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=7 query=6 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.934] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=7 query=6 outcome=ok
+[2026-12-11 11:15:52.934] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.936] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=7 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.937] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.937] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.938] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.938] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=9 query=7 outcome=-
+[2026-12-11 11:15:52.938] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=9 query=7 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.938] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=9 query=7 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.938] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.938] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.938] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.938] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.938] [info] [sirius_engine.cpp:253] query 9 telemetry_query=01a2668885ea70b7aa11f32f39cfb2d7
+[2026-12-11 11:15:52.938] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.938] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.938] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.941] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.941] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=9 query=7 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.941] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=9 query=7 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.941] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=9 query=7 outcome=ok
+[2026-12-11 11:15:52.941] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.943] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=8 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.944] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=11 query=8 outcome=-
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=11 query=8 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=11 query=8 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.944] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.944] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.944] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.944] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.944] [info] [sirius_engine.cpp:253] query 11 telemetry_query=01a2668885f07302937ef6c744718ed3
+[2026-12-11 11:15:52.944] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.944] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.944] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.947] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.947] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=11 query=8 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.947] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=11 query=8 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.947] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=11 query=8 outcome=ok
+[2026-12-11 11:15:52.947] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.949] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=9 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.950] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=13 query=9 outcome=-
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=13 query=9 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=13 query=9 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.950] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.950] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.950] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.950] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.950] [info] [sirius_engine.cpp:253] query 13 telemetry_query=01a2668885f673879e0072cffde590d4
+[2026-12-11 11:15:52.950] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.950] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.950] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.954] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.954] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=13 query=9 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.954] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=13 query=9 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.954] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=13 query=9 outcome=ok
+[2026-12-11 11:15:52.954] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.955] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=10 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.957] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=15 query=10 outcome=-
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=15 query=10 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=15 query=10 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.957] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.957] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.957] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.957] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.957] [info] [sirius_engine.cpp:253] query 15 telemetry_query=01a2668885fd7568bcf4c718212ebb91
+[2026-12-11 11:15:52.957] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.957] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.957] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.960] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.960] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=15 query=10 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.960] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=15 query=10 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.960] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=15 query=10 outcome=ok
+[2026-12-11 11:15:52.960] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.962] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=11 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.963] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=17 query=11 outcome=-
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=17 query=11 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=17 query=11 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.963] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.963] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.963] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.963] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.963] [info] [sirius_engine.cpp:253] query 17 telemetry_query=01a2668886037103ad8cac1044484d61
+[2026-12-11 11:15:52.963] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.963] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.963] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.965] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.965] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=17 query=11 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.965] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=17 query=11 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.965] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=17 query=11 outcome=ok
+[2026-12-11 11:15:52.965] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.967] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=12 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.969] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=19 query=12 outcome=-
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=19 query=12 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=19 query=12 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.969] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.969] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.969] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.969] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.969] [info] [sirius_engine.cpp:253] query 19 telemetry_query=01a26688860975b2a61cccf224ad2461
+[2026-12-11 11:15:52.969] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.969] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.969] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.971] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.971] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=19 query=12 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.971] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=19 query=12 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.971] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=19 query=12 outcome=ok
+[2026-12-11 11:15:52.971] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.973] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=13 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.974] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=21 query=13 outcome=-
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=21 query=13 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=21 query=13 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.974] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.974] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.974] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.974] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.974] [info] [sirius_engine.cpp:253] query 21 telemetry_query=01a26688860e767b81df52e42cae2518
+[2026-12-11 11:15:52.974] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.974] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.974] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.976] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.976] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=21 query=13 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.976] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=21 query=13 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.976] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=21 query=13 outcome=ok
+[2026-12-11 11:15:52.976] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.978] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=14 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.979] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=23 query=14 outcome=-
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=23 query=14 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=23 query=14 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.979] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.979] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.979] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.979] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.979] [info] [sirius_engine.cpp:253] query 23 telemetry_query=01a26688861373ba9fe39e87a0a65df8
+[2026-12-11 11:15:52.979] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.979] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.979] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.981] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.981] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=23 query=14 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.981] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=23 query=14 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.981] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=23 query=14 outcome=ok
+[2026-12-11 11:15:52.981] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.983] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=15 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.984] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=25 query=15 outcome=-
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=25 query=15 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=25 query=15 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.984] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.984] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.984] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.984] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.984] [info] [sirius_engine.cpp:253] query 25 telemetry_query=01a2668886187361ab4034647fde6e79
+[2026-12-11 11:15:52.984] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.984] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.984] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.986] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.986] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=25 query=15 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.986] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=25 query=15 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.986] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=25 query=15 outcome=ok
+[2026-12-11 11:15:52.986] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.988] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=16 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.989] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=27 query=16 outcome=-
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=27 query=16 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=27 query=16 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.989] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.989] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.989] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.989] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.989] [info] [sirius_engine.cpp:253] query 27 telemetry_query=01a26688861d70a0b6aede3f7ac28440
+[2026-12-11 11:15:52.989] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.989] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.989] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.991] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.991] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=27 query=16 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.991] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=27 query=16 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.991] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=27 query=16 outcome=ok
+[2026-12-11 11:15:52.991] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.993] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=17 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.994] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=29 query=17 outcome=-
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=29 query=17 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=29 query=17 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.994] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.994] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.994] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.994] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.994] [info] [sirius_engine.cpp:253] query 29 telemetry_query=01a26688862274488385f4f3c484b01e
+[2026-12-11 11:15:52.994] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.994] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.994] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:52.996] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:52.996] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=29 query=17 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.996] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=29 query=17 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.996] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=29 query=17 outcome=ok
+[2026-12-11 11:15:52.996] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:52.998] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55d02604ac70 connection=1 query=18 SQL: select ps.ps_partkey, sum(ps.ps_supplycost * ps.ps_availqty) as value from r_partsupp ps group by ps.ps_partkey having sum(ps.ps_supplycost * ps.ps_availqty) > ( select sum(ps2.ps_supplycost * ps2.ps_availqty) * 0.00001 from r_partsupp ps2 ) order by value desc;
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-11 11:15:52.999] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:718] [window] begin instance=0x55d02604ac70 connection=1 window=31 query=18 outcome=-
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55d02604ac70 connection=1 window=31 query=18 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55d02604ac70 connection=1 window=31 query=18 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:52.999] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-11 11:15:52.999] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-11 11:15:52.999] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-11 11:15:52.999] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> UNGROUPED_AGGREGATE (id=2)
+  Output: -> MERGE_AGGREGATE [port: default, barrier: FULL]
+Pipeline #1: MERGE_AGGREGATE (id=3)
+  Input: <- Pipeline #0 [on: MERGE_AGGREGATE (id=3), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> PROJECTION [port: default, barrier: FULL]
+Pipeline #2: PROJECTION (id=4)
+  Input: <- Pipeline #1 [on: PROJECTION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #3: PARTITION (id=5)
+  Input: <- Pipeline #2 [on: PARTITION (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #2
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #4: CONCAT (id=6)
+  Input: <- Pipeline #3 [on: CONCAT (id=6), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #3
+  Output: -> NESTED_LOOP_JOIN [port: build, barrier: FULL]
+Pipeline #5: GPU_SCAN (id=7) -> PROJECTION (id=8) -> HASH_GROUP_BY (id=9)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #5
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #7: MERGE_GROUP_BY (id=11) -> PROJECTION (id=12)
+  Input: <- Pipeline #6 [on: MERGE_GROUP_BY (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #6
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #8: PARTITION (id=13)
+  Input: <- Pipeline #7 [on: PARTITION (id=13), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #7
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #9: CONCAT (id=14)
+  Input: <- Pipeline #8 [on: CONCAT (id=14), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #8
+  Output: -> NESTED_LOOP_JOIN [port: default, barrier: FULL]
+Pipeline #10: NESTED_LOOP_JOIN (id=15) -> PROJECTION (id=16) -> ORDER_BY (id=17)
+  Input: <- Pipeline #4 [on: NESTED_LOOP_JOIN (id=15), port: build, barrier: FULL]
+  Input: <- Pipeline #9 [on: NESTED_LOOP_JOIN (id=15), port: default, barrier: FULL]
+  Dependencies: Pipeline #4, Pipeline #9
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #11: SORT_SAMPLE (id=18) -> SORT_PARTITION (id=19)
+  Input: <- Pipeline #10 [on: SORT_SAMPLE (id=18), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #10
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #12: MERGE_SORT (id=20)
+  Input: <- Pipeline #11 [on: MERGE_SORT (id=20), port: default, barrier: FULL]
+  Dependencies: Pipeline #11
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #13: RESULT_COLLECTOR (id=21)
+  Input: <- Pipeline #12 [on: RESULT_COLLECTOR (id=21), port: default, barrier: FULL]
+  Dependencies: Pipeline #12
+
+=== Query Plan DAG ===
+┌────────────────────────────┐                              
+│ Pipeline #13               │                              
+│ RESULT_COLLECTOR (id=21)   │                              
+│ Input(#12): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #12               │                              
+│ MERGE_SORT (id=20)         │                              
+│ Input(#11): FULL           │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #11               │                              
+│ SORT_PARTITION (id=19)     │                              
+│ SORT_SAMPLE (id=18)        │                              
+│ Input(#10): PIPELINE       │                              
+└─────────────┬──────────────┘                              
+              │                                             
+┌────────────────────────────┐                              
+│ Pipeline #10               │                              
+│ ORDER_BY (id=17)           │                              
+│ PROJECTION (id=16)         │                              
+│ NESTED_LOOP_JOIN (id=15)   │                              
+│   type: INNER              │                              
+│ Input(#4): FULL            │                              
+│ Input(#9): FULL            │                              
+└─────────────┬──────────────┘                              
+              ┌─────────────────────────────┐               
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #4                ││ Pipeline #9                │
+│ CONCAT (id=6)              ││ CONCAT (id=14)             │
+│ Input(#3): PARTIAL         ││ Input(#8): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #3                ││ Pipeline #8                │
+│ PARTITION (id=5)           ││ PARTITION (id=13)          │
+│ Input(#2): FULL            ││ Input(#7): PARTIAL         │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #2                ││ Pipeline #7                │
+│ PROJECTION (id=4)          ││ PROJECTION (id=12)         │
+│ Input(#1): FULL            ││ MERGE_GROUP_BY (id=11)     │
+│                            ││ Input(#6): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #1                ││ Pipeline #6                │
+│ MERGE_AGGREGATE (id=3)     ││ PARTITION (id=10)          │
+│ Input(#0): FULL            ││ Input(#5): FULL            │
+└─────────────┬──────────────┘└─────────────┬──────────────┘
+              │                             │               
+┌────────────────────────────┐┌────────────────────────────┐
+│ Pipeline #0                ││ Pipeline #5                │
+│ UNGROUPED_AGGREGATE (id=2) ││ HASH_GROUP_BY (id=9)       │
+│ PROJECTION (id=1)          ││ PROJECTION (id=8)          │
+│ GPU_SCAN (id=0)            ││ GPU_SCAN (id=7)            │
+└────────────────────────────┘└────────────────────────────┘
+
+[2026-12-11 11:15:52.999] [info] [sirius_engine.cpp:253] query 31 telemetry_query=01a2668886277393b4625047b2229225
+[2026-12-11 11:15:52.999] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-11 11:15:52.999] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '0'
+[2026-12-11 11:15:52.999] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'r_partsupp' to operator '7'
+[2026-12-11 11:15:53.001] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-11 11:15:53.001] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55d02604ac70 connection=1 window=31 query=18 allocated=320864256 bytes peak=321912832 bytes free_blocks=766
+[2026-12-11 11:15:53.001] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55d02604ac70 connection=1 window=31 query=18 allocated=3239680 bytes peak=36156112 bytes reserved=0 bytes
+[2026-12-11 11:15:53.001] [info] [sirius_context.cpp:718] [window] end instance=0x55d02604ac70 connection=1 window=31 query=18 outcome=ok
+[2026-12-11 11:15:53.001] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-11 11:15:53.003] [info] [sirius_context.cpp:2248] Connection closed.
+[2026-12-11 11:15:53.007] [info] [task_scheduler.cpp:298] Task queue interrupted, exiting management event loop.
+[2026-12-11 11:15:53.007] [info] [gpu_pipeline_executor.cpp:143] GPU Pipeline Executor: task queue interrupted, stopping publisher loop
+[2026-12-11 11:15:53.007] [info] [sirius_scan_manager.cpp:1434] [sirius_scan_manager] cache summary: fs_cache: global[reads=1 hits=0 h2d=0 miss=5 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
