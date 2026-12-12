@@ -1,0 +1,1649 @@
+[2026-12-04 17:44:05.301] [info] [sirius_context.cpp:2283] Loaded Sirius configuration from file: /home/sai/cs254_project/pim_exploration/sf10_all/scripts/sirius.yaml
+[2026-12-04 17:44:05.466] [info] [spill_chunked_converters.cpp:333] [spill] registered chunked GPU->HOST spill converter (copy_chunk_bytes = 1073741824)
+[2026-12-04 17:44:05.466] [info] [sirius_context.cpp:947] SiriusContext: topology summary — 1 GPU(s), 1 NUMA node(s), host='Kira.CS.UCLA.EDU'
+[2026-12-04 17:44:05.466] [info] [sirius_context.cpp:952]   GPU 0: NVIDIA GeForce RTX 5070 (numa=0, pci=00000000:01:00.0)
+[2026-12-04 17:44:05.544] [info] [telemetry_context.cpp:137] Telemetry context initialized (engine=siriusDB, 1 GPU device group(s))
+[2026-12-04 17:44:05.544] [warning] [sirius_context.cpp:971] SiriusContext: disk memory space is not configured; spilling GPU or HOST data to disk is disabled. If queries run out of GPU/HOST memory, downgrades to disk will not be possible.
+[2026-12-04 17:44:05.544] [info] [sirius_context.cpp:983] SiriusContext: 1 host memory space(s) created for 1 NUMA node(s)
+[2026-12-04 17:44:05.558] [info] [sirius_context.cpp:1053] SiriusContext: cuDF pinned memory resource configured (NUMA-aware, max slab 8192 B, fallback node=0)
+[2026-12-04 17:44:05.559] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:44:05.559] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:44:05.559] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:44:05.559] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:44:05.561] [info] [sirius_context.cpp:2231] Connection opened.
+[2026-12-04 17:44:05.561] [info] [sirius_context.cpp:2257] Extension loaded: sirius
+[2026-12-04 17:44:05.561] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=1 SQL: SET enable_duckdb_fallback = false;
+[2026-12-04 17:44:05.561] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=2 SQL: CREATE VIEW lineitem AS SELECT * FROM read_parquet(['/home/sai/cs254_project/sirius/test_datasets/tpch_parquet_sf10/lineitem/part.0.parquet']);
+[2026-12-04 17:44:05.563] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=3 SQL: CALL pin_table('/home/sai/cs254_project/sirius/test_datasets/tpch_parquet_sf10/lineitem/*.parquet', tier='gpu', name='lineitem', cols=['l_returnflag','l_linestatus','l_quantity','l_extendedprice','l_discount','l_tax','l_shipdate']);
+[2026-12-04 17:44:05.563] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=1 query=3 outcome=-
+[2026-12-04 17:44:05.563] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=1 query=3 allocated=318767104 bytes peak=318767104 bytes free_blocks=768
+[2026-12-04 17:44:05.563] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=1 query=3 allocated=0 bytes peak=0 bytes reserved=0 bytes
+[2026-12-04 17:44:05.563] [info] [sirius_context.cpp:533] QueryBegin: pin_table
+[2026-12-04 17:44:05.758] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:05.758] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=1 query=3 allocated=321912832 bytes peak=321912832 bytes free_blocks=765
+[2026-12-04 17:44:05.758] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=1 query=3 allocated=1679621120 bytes peak=1782749440 bytes reserved=0 bytes
+[2026-12-04 17:44:05.758] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=1 query=3 outcome=ok
+[2026-12-04 17:44:05.759] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=4 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:05.775] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=3 query=4 outcome=-
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=3 query=4 allocated=321912832 bytes peak=321912832 bytes free_blocks=765
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=3 query=4 allocated=1679621120 bytes peak=1782749440 bytes reserved=0 bytes
+[2026-12-04 17:44:05.775] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:05.775] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:05.775] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:05.775] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:05.775] [info] [sirius_engine.cpp:253] query 3 telemetry_query=01a243df6d8f741697119096c3e70bb8
+[2026-12-04 17:44:05.775] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=168 hits=0 h2d=0 miss=555 evictions=0]
+[2026-12-04 17:44:05.775] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:05.810] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.810] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.810] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.810] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.826] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.826] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.827] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.829] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.839] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.839] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.840] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.841] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.856] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:05.856] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=3 query=4 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.856] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=3 query=4 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.856] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=3 query=4 outcome=ok
+[2026-12-04 17:44:05.856] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:05.857] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=5 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:05.863] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=5 query=5 outcome=-
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=5 query=5 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=5 query=5 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.863] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:05.863] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:05.863] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:05.863] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:05.863] [info] [sirius_engine.cpp:253] query 5 telemetry_query=01a243df6de775abb0c37be915946b76
+[2026-12-04 17:44:05.863] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:05.863] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:05.880] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.880] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.880] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.880] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.897] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.897] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.899] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.900] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.911] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.911] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.911] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.911] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.911] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.912] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.915] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:05.915] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=5 query=5 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.915] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=5 query=5 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.915] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=5 query=5 outcome=ok
+[2026-12-04 17:44:05.915] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:05.916] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=6 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:05.921] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=7 query=6 outcome=-
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=7 query=6 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=7 query=6 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.921] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:05.921] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:05.921] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:05.921] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:05.921] [info] [sirius_engine.cpp:253] query 7 telemetry_query=01a243df6e2176d6a08ccf273d2baf2b
+[2026-12-04 17:44:05.921] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:05.921] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:05.937] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.938] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.938] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.938] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.953] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.954] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.956] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.956] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.966] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.966] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.967] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.968] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.968] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.969] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.971] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:05.971] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=7 query=6 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.971] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=7 query=6 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.971] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=7 query=6 outcome=ok
+[2026-12-04 17:44:05.971] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:05.972] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=7 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:05.977] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=9 query=7 outcome=-
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=9 query=7 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=9 query=7 allocated=1679621120 bytes peak=3565268288 bytes reserved=0 bytes
+[2026-12-04 17:44:05.977] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:05.977] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:05.977] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:05.977] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:05.977] [info] [sirius_engine.cpp:253] query 9 telemetry_query=01a243df6e597598b50ee0fc8e247a83
+[2026-12-04 17:44:05.977] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:05.977] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:05.994] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.994] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.994] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:05.995] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.010] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.010] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.012] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.014] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.022] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.023] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.023] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.024] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.024] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.024] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.025] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.027] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.027] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=9 query=7 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.027] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=9 query=7 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.027] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=9 query=7 outcome=ok
+[2026-12-04 17:44:06.027] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.028] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=8 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.033] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=11 query=8 outcome=-
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=11 query=8 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=11 query=8 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.033] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.033] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.033] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.033] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.033] [info] [sirius_engine.cpp:253] query 11 telemetry_query=01a243df6e917595b294fbaf996998b7
+[2026-12-04 17:44:06.033] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.033] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.049] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.050] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.052] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.052] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.063] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.065] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.069] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.070] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.076] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.078] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.079] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.079] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.080] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.082] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.082] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=11 query=8 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.082] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=11 query=8 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.082] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=11 query=8 outcome=ok
+[2026-12-04 17:44:06.082] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.083] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=9 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.088] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=13 query=9 outcome=-
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=13 query=9 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=13 query=9 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.088] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.088] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.088] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.088] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.088] [info] [sirius_engine.cpp:253] query 13 telemetry_query=01a243df6ec870e086269b86c093a0bd
+[2026-12-04 17:44:06.088] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.088] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.104] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.105] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.107] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.107] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.120] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.121] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.123] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.124] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.133] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.134] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.135] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.135] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.136] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.136] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.136] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.136] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.136] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.137] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.140] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.140] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=13 query=9 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.140] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=13 query=9 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.140] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=13 query=9 outcome=ok
+[2026-12-04 17:44:06.140] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.141] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=10 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.145] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.145] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.146] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.146] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=15 query=10 outcome=-
+[2026-12-04 17:44:06.146] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=15 query=10 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.146] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=15 query=10 allocated=1679621120 bytes peak=3565650560 bytes reserved=0 bytes
+[2026-12-04 17:44:06.146] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.146] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.146] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.146] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.146] [info] [sirius_engine.cpp:253] query 15 telemetry_query=01a243df6f02773fa69c070f4bef4d77
+[2026-12-04 17:44:06.146] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.146] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.162] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.163] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.163] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.165] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.177] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.179] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.181] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.181] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.190] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.192] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.192] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.194] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.196] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.196] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=15 query=10 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.196] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=15 query=10 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.196] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=15 query=10 outcome=ok
+[2026-12-04 17:44:06.196] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.197] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=11 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.202] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=17 query=11 outcome=-
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=17 query=11 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=17 query=11 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.202] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.202] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.202] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.203] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.203] [info] [sirius_engine.cpp:253] query 17 telemetry_query=01a243df6f3a77e4a641fe77a3d2e825
+[2026-12-04 17:44:06.203] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.203] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.219] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.220] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.220] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.226] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.234] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.234] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.237] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.241] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.248] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.249] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.249] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.249] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.250] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.253] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.253] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=17 query=11 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.253] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=17 query=11 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.253] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=17 query=11 outcome=ok
+[2026-12-04 17:44:06.253] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.254] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=12 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.261] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=19 query=12 outcome=-
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=19 query=12 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=19 query=12 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.261] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.261] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.261] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.261] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.261] [info] [sirius_engine.cpp:253] query 19 telemetry_query=01a243df6f7575d08a7fb3246b88d0f3
+[2026-12-04 17:44:06.261] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.262] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.278] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.278] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.279] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.283] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.292] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.294] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.296] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.296] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.306] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.307] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.307] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.310] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.311] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.311] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.311] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.311] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.311] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.313] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.313] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=19 query=12 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.313] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=19 query=12 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.313] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=19 query=12 outcome=ok
+[2026-12-04 17:44:06.313] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.314] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=13 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.319] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=21 query=13 outcome=-
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=21 query=13 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=21 query=13 allocated=1679621120 bytes peak=3565657952 bytes reserved=0 bytes
+[2026-12-04 17:44:06.319] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.319] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.319] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.320] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.320] [info] [sirius_engine.cpp:253] query 21 telemetry_query=01a243df6faf71688030a12ed7e8dcb2
+[2026-12-04 17:44:06.320] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.320] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.336] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.337] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.337] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.340] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.352] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.352] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.354] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.356] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.365] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.365] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.366] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.367] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.368] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.368] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.368] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.368] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.369] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.371] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.371] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=21 query=13 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.371] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=21 query=13 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.371] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=21 query=13 outcome=ok
+[2026-12-04 17:44:06.371] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.372] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=14 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.377] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=23 query=14 outcome=-
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=23 query=14 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=23 query=14 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.377] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.377] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.377] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.377] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.377] [info] [sirius_engine.cpp:253] query 23 telemetry_query=01a243df6fe972e681c71687c5e40e8c
+[2026-12-04 17:44:06.377] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.377] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.394] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.394] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.397] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.398] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.408] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.408] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.413] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.413] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.422] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.423] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.423] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.424] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.424] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.424] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.425] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.428] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.428] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=23 query=14 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.428] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=23 query=14 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.428] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=23 query=14 outcome=ok
+[2026-12-04 17:44:06.428] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.429] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=15 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.433] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.433] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.434] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.434] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=25 query=15 outcome=-
+[2026-12-04 17:44:06.434] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=25 query=15 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.434] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=25 query=15 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.434] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.434] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.434] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.434] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.434] [info] [sirius_engine.cpp:253] query 25 telemetry_query=01a243df70227491b2d44dea40c8b586
+[2026-12-04 17:44:06.434] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.434] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.450] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.450] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.452] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.452] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.466] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.467] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.467] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.470] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.479] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.479] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.480] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.480] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.480] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.480] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.480] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.481] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.483] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.483] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=25 query=15 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.483] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=25 query=15 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.483] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=25 query=15 outcome=ok
+[2026-12-04 17:44:06.483] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.484] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=16 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.489] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=27 query=16 outcome=-
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=27 query=16 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=27 query=16 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.489] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.489] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.489] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.489] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.489] [info] [sirius_engine.cpp:253] query 27 telemetry_query=01a243df705975f28c51d937bdb9b18b
+[2026-12-04 17:44:06.489] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.489] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.506] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.506] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.506] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.507] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.522] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.522] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.522] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.529] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.535] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.536] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.536] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.537] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.537] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.537] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.538] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.540] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.540] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=27 query=16 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.540] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=27 query=16 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.540] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=27 query=16 outcome=ok
+[2026-12-04 17:44:06.540] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.541] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=17 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.546] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=29 query=17 outcome=-
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=29 query=17 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=29 query=17 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.546] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.546] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.546] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.546] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.546] [info] [sirius_engine.cpp:253] query 29 telemetry_query=01a243df70927357b42fd026100957d1
+[2026-12-04 17:44:06.546] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.546] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.562] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.563] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.563] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.566] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.578] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.580] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.580] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.582] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.591] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.592] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.592] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.592] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.593] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.594] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.596] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.596] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=29 query=17 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.596] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=29 query=17 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.596] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=29 query=17 outcome=ok
+[2026-12-04 17:44:06.596] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.597] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55f8938023c0 connection=1 query=18 SQL: select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 - l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty, avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc, count(*) as count_order from lineitem where l_shipdate <= CAST('1998-09-02' AS date) group by l_returnflag, l_linestatus order by l_returnflag, l_linestatus;
+[2026-12-04 17:44:06.601] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:44:06.601] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:44:06.602] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:44:06.602] [info] [sirius_context.cpp:718] [window] begin instance=0x55f8938023c0 connection=1 window=31 query=18 outcome=-
+[2026-12-04 17:44:06.602] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55f8938023c0 connection=1 window=31 query=18 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.602] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55f8938023c0 connection=1 window=31 query=18 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.602] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:44:06.602] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:44:06.602] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:44:06.602] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> PROJECTION (id=6) -> ORDER_BY (id=7)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=8) -> SORT_PARTITION (id=9)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=8), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=10)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=11)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=11), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=11) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=10)       │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=9)    │
+│ SORT_SAMPLE (id=8)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=7)          │
+│ PROJECTION (id=6)        │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ PROJECTION (id=1)        │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:44:06.602] [info] [sirius_engine.cpp:253] query 31 telemetry_query=01a243df70ca778f97d71218fb191f57
+[2026-12-04 17:44:06.602] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:44:06.602] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem' to operator '0'
+[2026-12-04 17:44:06.618] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.619] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.621] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.621] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.633] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.635] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.635] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.639] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.647] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.648] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.648] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.649] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'HASH_GROUP_BY' (id=3) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.649] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.649] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.649] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.649] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.650] [warning] [gpu_pipeline_task.cpp:83] gpu_pipeline_task: operator 'PARTITION' (id=4) output batch 0 column count mismatch: got 9, expected 8
+[2026-12-04 17:44:06.652] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:44:06.652] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55f8938023c0 connection=1 window=31 query=18 allocated=322961408 bytes peak=324009984 bytes free_blocks=764
+[2026-12-04 17:44:06.652] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55f8938023c0 connection=1 window=31 query=18 allocated=1679621120 bytes peak=3565714888 bytes reserved=0 bytes
+[2026-12-04 17:44:06.652] [info] [sirius_context.cpp:718] [window] end instance=0x55f8938023c0 connection=1 window=31 query=18 outcome=ok
+[2026-12-04 17:44:06.652] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:44:06.653] [info] [sirius_context.cpp:2248] Connection closed.
+[2026-12-04 17:44:06.657] [info] [task_scheduler.cpp:298] Task queue interrupted, exiting management event loop.
+[2026-12-04 17:44:06.657] [info] [gpu_pipeline_executor.cpp:143] GPU Pipeline Executor: task queue interrupted, stopping publisher loop
+[2026-12-04 17:44:06.658] [info] [sirius_scan_manager.cpp:1434] [sirius_scan_manager] cache summary: fs_cache: global[reads=168 hits=0 h2d=0 miss=555 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]

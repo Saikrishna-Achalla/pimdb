@@ -1,0 +1,32 @@
+<section id="q-sql" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 1 · The query</p>
+<h2 class="title">One query with a filter and a join</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="col rise" style="width:1000px; gap:20px; --i:0">
+<div class="sql">
+<p class="sqlline"><span class="kw">SELECT</span> l_orderkey,</p>
+<p class="sqlline">&#160;&#160;&#160;&#160;&#160;&#160;&#160;SUM(l_extendedprice * (1 - l_discount))</p>
+<p class="sqlline"><span class="kw">FROM</span>&#160;&#160;&#160;orders <span class="kw">JOIN</span> lineitem</p>
+<p class="sqlline">&#160;&#160;<span class="kw">ON</span>&#160;&#160;&#160;<span class="t-join">l_orderkey = o_orderkey</span></p>
+<p class="sqlline"><span class="kw">WHERE</span>&#160;&#160;<span class="t-gpu">o_orderdate &lt; DATE '1995-03-15'</span></p>
+<p class="sqlline">&#160;&#160;<span class="kw">AND</span>&#160;&#160;<span class="t-bank">l_shipdate&#160;&#160;&gt; DATE '1995-03-15'</span></p>
+<p class="sqlline"><span class="kw">GROUP BY</span> l_orderkey;</p>
+</div>
+<div class="row" style="gap:24px">
+<div class="col grow" style="gap:4px"><p class="label">lineitem</p><p class="mono">60 M rows</p></div>
+<div class="col grow" style="gap:4px"><p class="label">orders</p><p class="mono">15 M rows</p></div>
+<div class="col grow" style="gap:4px"><p class="label">scale</p><p class="mono">TPC-H SF10</p></div>
+</div>
+</div>
+<div class="col grow" style="gap:24px">
+<div class="col fadein" style="gap:6px; --i:1"><p class="label rust">1 · Filter on the big table</p><p class="body"><span style="color:#a9412a">l_shipdate</span> is a column of lineitem itself. Each row can be tested alone.</p></div>
+<div class="col fadein" style="gap:6px; --i:2"><p class="label" style="color:#2e716c">2 · Filter on the other table</p><p class="body"><span style="color:#2e716c">o_orderdate</span> lives in orders. A lineitem row passes only if its order passes.</p></div>
+<div class="col fadein" style="gap:6px; --i:3"><p class="label" style="color:#8a6a10">3 · The join key</p><p class="body">Each lineitem row names its order. This links 1 and 2.</p></div>
+<div class="col fadein" style="gap:6px; --i:4"><p class="label">4 · Arithmetic and grouping</p><p class="body">Revenue per order, on the rows that survive.</p></div>
+</div>
+</div>
+<p class="footer">This is TPC-H Q3 without its customer table; Q3 itself comes in Part 3</p>
+<aside>About 45 seconds. Here is the running example. It is TPC-H Q3 with the customer table removed, so it has one join and two filters. Four parts matter. One, a filter on lineitem's own ship date: each row can be checked on its own. Two, a filter on the order date, which lives in the orders table: a lineitem row passes only if its order passes. Three, the join key, which links the two: every lineitem row carries the key of its order. Four, the arithmetic and the grouping on whatever survives. At scale factor 10, lineitem has 60 million rows and orders 15 million. The colours stay the same for the rest of the talk: coral for what the bank does, teal for the GPU, mustard for the join.</aside>
+</section>

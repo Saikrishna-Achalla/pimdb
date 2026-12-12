@@ -1,0 +1,51 @@
+device NVIDIA GeForce RTX 5070, 48 SMs; data /home/sai/cs254_project/tpch/cache/sjgpu_sf10_tree (tree layout), reps = 25 (+1 warm-up), median, L2 scrubbed per rep
+hand-off gap 0.0052 ms
+CAL  small_op     0.0025 ms  OK        ops(1): 0.0025  cmp_mask over 1024 rows
+CAL  scan_i16_N   0.2188 ms  OK        ops(1): 0.2188  119972104 bytes
+CAL  scan_i8_N    0.1147 ms  OK        ops(1): 0.1147  59986052 bytes
+CAL  scan_i32_NO   0.1102 ms  OK        ops(1): 0.1102  60000000 bytes
+CAL  cut_all      0.0206 ms  OK        ops(1): 0.0206  117161 blocks
+CAL  expand       0.2988 ms  OK        ops(5): 0.0577 0.0164 0.0983 0.0492 0.0778  orders 573671 rows 2294856
+Q4   chain_cut    0.0205 ms  OK        ops(1): 0.0205  orders 1993-Q3
+Q10  chain_cut    0.0206 ms  OK        ops(1): 0.0206  orders 1993-Q4
+Q21  chain_cut    0.0207 ms  OK        ops(1): 0.0207  orders status F
+Q5   chain_cut    0.0205 ms  OK        ops(1): 0.0205  1994 orders of ASIA customers
+  zone [598929, 899198]: orders 5987840..8994816 (20.0 %), lineitem rows 23954944..35977216 (20.0 %), blocks 46787..70268, bank steps' rows 23953408..35979264
+Q5   chain_cutz   0.0124 ms  OK        ops(3): 0.0025 0.0037 0.0061  zone ASIA blocks 23481
+Q8   chain_cut    0.0208 ms  OK        ops(1): 0.0208  1995-96 orders of AMERICA customers
+  zone [299493, 598928]: orders 2995712..5988352 (20.0 %), lineitem rows 11988992..23957504 (20.0 %), blocks 23416..46792, bank steps' rows 11988992..23957504
+Q8   chain_cutz   0.0121 ms  OK        ops(3): 0.0021 0.0041 0.0061  zone AMERICA blocks 23376
+Q7s  chain_cut    0.0207 ms  OK        ops(1): 0.0207  orders of FRANCE or GERMANY customers
+  zone [899199, 1019667]: orders 8994304..10200576 (8.0 %), lineitem rows 35974656..40796160 (8.0 %), blocks 70263..79680, bank steps' rows 35971072..40796160
+Q7s  chain_cutz   0.0100 ms  OK        ops(3): 0.0028 0.0028 0.0041  zone FRANCE..GERMANY blocks 9417
+Q7   chain_cut    0.0370 ms  OK        ops(2): 0.0206 0.0164  two window sets (FRANCE, GERMANY customers)
+  zone [899199, 1019667]: orders 8994304..10200576 (8.0 %), lineitem rows 35974656..40796160 (8.0 %), blocks 70263..79680, bank steps' rows 35971072..40796160
+Q7   chain_cutz   0.0202 ms  OK        ops(6): 0.0026 0.0037 0.0038 0.0024 0.0041 0.0041  two window sets, zone FRANCE..GERMANY blocks 9417
+Q3   chain_c3     0.0164 ms  OK        ops(2): 0.0103 0.0061  customer filter + orders-scan windows (29297)
+Q3   chain_cut    0.0204 ms  OK        ops(1): 0.0204  orders of BUILDING customers before the date
+  zone [598929, 899198]: orders 5987840..8994816 (20.0 %), lineitem rows 23954944..35977216 (20.0 %), blocks 46787..70268, bank steps' rows 23953408..35979264
+Q5   base_Oz      0.3096 ms  OK        ops(23): 0.0148 0.0246 0.0165 0.0508 0.0430 0.0061 0.0143 0.0061 0.0103 0.0164 0.0143 0.0061 0.0041 0.0061 0.0123 0.0021 0.0020 0.0082 0.0061 0.0021 0.0040 0.0020 0.0348  zone orders 3006976
+Q5   pim_dimz     0.0450 ms  OK        ops(4): 0.0023 0.0037 0.0148 0.0245  zone + zero outside
+Q5   pim_winz     0.0063 ms  OK        ops(1): 0.0063
+Q5   pim_remz     0.1719 ms  OK        ops(17): 0.0186 0.0041 0.0208 0.0243 0.0143 0.0061 0.0041 0.0061 0.0123 0.0021 0.0020 0.0082 0.0061 0.0021 0.0020 0.0020 0.0348  bank rows 12025856
+Q5   gpubmz       0.3088 ms  OK        ops(21): 0.0149 0.0246 0.0282 0.0820 0.0164 0.0041 0.0144 0.0205 0.0143 0.0061 0.0041 0.0061 0.0123 0.0021 0.0020 0.0082 0.0061 0.0021 0.0020 0.0020 0.0348  bitmap = bank bitmap ops dim/bank 2/4
+  zone [899199, 1019667]: orders 8994304..10200576 (8.0 %), lineitem rows 35974656..40796160 (8.0 %), blocks 70263..79680, bank steps' rows 35971072..40796160
+Q7   base_Wsz     0.2237 ms  OK        ops(30): 0.0027 0.0035 0.0123 0.0123 0.0369 0.0206 0.0123 0.0037 0.0041 0.0085 0.0082 0.0041 0.0041 0.0041 0.0123 0.0021 0.0041 0.0041 0.0041 0.0021 0.0041 0.0041 0.0041 0.0061 0.0061 0.0021 0.0041 0.0020 0.0020 0.0246  zone rows 4821504
+Q7s  pim_dimz     0.0186 ms  OK        ops(3): 0.0027 0.0037 0.0123  zone + zero outside
+Q7s  pim_winz     0.0043 ms  OK        ops(1): 0.0043
+Q7s  pim_remz     0.1460 ms  OK        ops(24): 0.0148 0.0040 0.0102 0.0102 0.0082 0.0041 0.0041 0.0041 0.0123 0.0020 0.0041 0.0041 0.0041 0.0021 0.0041 0.0061 0.0021 0.0061 0.0061 0.0021 0.0020 0.0020 0.0020 0.0246  bank rows 4825088
+Q7   pim_dimz     0.0290 ms  OK        ops(6): 0.0026 0.0040 0.0041 0.0021 0.0123 0.0041  zone + zero outside
+Q7   pim_winz     0.0083 ms  OK        ops(2): 0.0043 0.0041
+Q7   pim_remz     0.0994 ms  OK        ops(16): 0.0129 0.0041 0.0079 0.0068 0.0061 0.0041 0.0041 0.0061 0.0021 0.0061 0.0061 0.0021 0.0020 0.0020 0.0021 0.0246  bank rows 4825088
+Q7s  gpubmz       0.2252 ms  OK        ops(30): 0.0028 0.0037 0.0123 0.0128 0.0372 0.0205 0.0123 0.0037 0.0041 0.0085 0.0079 0.0041 0.0041 0.0041 0.0123 0.0021 0.0041 0.0041 0.0041 0.0021 0.0041 0.0041 0.0041 0.0061 0.0061 0.0020 0.0041 0.0020 0.0020 0.0246  bitmap = bank bitmap ops dim/bank 3/6
+Q7   gpubmz       0.2089 ms  OK        ops(28): 0.0025 0.0037 0.0037 0.0036 0.0123 0.0050 0.0119 0.0352 0.0078 0.0102 0.0041 0.0185 0.0102 0.0020 0.0041 0.0061 0.0061 0.0041 0.0041 0.0041 0.0041 0.0061 0.0061 0.0021 0.0020 0.0020 0.0020 0.0246  bitmap = bank bitmap ops dim/bank 6/12
+  zone [299493, 598928]: orders 2995712..5988352 (20.0 %), lineitem rows 11988992..23957504 (20.0 %), blocks 23416..46792, bank steps' rows 11988992..23957504
+Q8   base_Oz      0.3542 ms  OK        ops(24): 0.0151 0.0245 0.0086 0.0246 0.0695 0.0898 0.0410 0.0102 0.0041 0.0061 0.0041 0.0020 0.0021 0.0061 0.0061 0.0041 0.0020 0.0021 0.0082 0.0041 0.0102 0.0020 0.0021 0.0041  zone orders 2992640
+Q8   pim_dimz     0.0513 ms  OK        ops(5): 0.0023 0.0037 0.0148 0.0242 0.0061  zone + zero outside, incl. part bitmap
+Q8   pim_winz     0.0062 ms  OK        ops(1): 0.0062
+Q8   pim_remz     0.3016 ms  OK        ops(21): 0.0765 0.0184 0.0881 0.0385 0.0102 0.0041 0.0061 0.0041 0.0020 0.0021 0.0061 0.0061 0.0041 0.0020 0.0021 0.0082 0.0041 0.0102 0.0020 0.0021 0.0041  bank rows 11968512
+Q8   gpubmz       0.3710 ms  OK        ops(25): 0.0150 0.0245 0.0086 0.0247 0.0737 0.0164 0.0876 0.0410 0.0102 0.0041 0.0061 0.0041 0.0020 0.0021 0.0061 0.0061 0.0041 0.0020 0.0021 0.0082 0.0041 0.0102 0.0020 0.0020 0.0041  bitmap = bank bitmap ops dim/bank 3/4
+Q8   chain_part   0.0063 ms  OK        ops(1): 0.0063  part bitmap (stays on the GPU in the chained path)
+Q21  pim_rem      1.0574 ms  OK        ops(40): 0.0400 0.0574 0.0676 0.0348 0.1123 0.1229 0.0942 0.0860 0.0205 0.0041 0.0037 0.0041 0.0041 0.0614 0.0389 0.0303 0.0430 0.0225 0.0409 0.0184 0.0123 0.0143 0.0082 0.0103 0.0041 0.0041 0.0041 0.0102 0.0020 0.0061 0.0041 0.0102 0.0020 0.0021 0.0020 0.0471 0.0021 0.0020 0.0020 0.0020  late flag by gathering both dates (as sj_bench)
+Q21  pim_rem_late   0.8951 ms  OK        ops(38): 0.0406 0.0573 0.0676 0.0348 0.1123 0.1229 0.0328 0.0041 0.0038 0.0041 0.0041 0.0659 0.0389 0.0324 0.0410 0.0225 0.0409 0.0184 0.0123 0.0143 0.0082 0.0102 0.0041 0.0041 0.0041 0.0102 0.0020 0.0061 0.0041 0.0102 0.0020 0.0021 0.0020 0.0471 0.0020 0.0020 0.0020 0.0020  late flag from the second bank bitmap
+ALL CHECKS OK (results = DuckDB, windows = host cut)

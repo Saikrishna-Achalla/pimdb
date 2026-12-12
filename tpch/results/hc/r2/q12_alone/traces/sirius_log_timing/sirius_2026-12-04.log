@@ -1,0 +1,1274 @@
+[2026-12-04 17:23:02.267] [info] [sirius_context.cpp:2283] Loaded Sirius configuration from file: /home/sai/cs254_project/pim_exploration/sf10_all/scripts/sirius.yaml
+[2026-12-04 17:23:02.426] [info] [spill_chunked_converters.cpp:333] [spill] registered chunked GPU->HOST spill converter (copy_chunk_bytes = 1073741824)
+[2026-12-04 17:23:02.426] [info] [sirius_context.cpp:947] SiriusContext: topology summary — 1 GPU(s), 1 NUMA node(s), host='Kira.CS.UCLA.EDU'
+[2026-12-04 17:23:02.426] [info] [sirius_context.cpp:952]   GPU 0: NVIDIA GeForce RTX 5070 (numa=0, pci=00000000:01:00.0)
+[2026-12-04 17:23:02.502] [info] [telemetry_context.cpp:137] Telemetry context initialized (engine=siriusDB, 1 GPU device group(s))
+[2026-12-04 17:23:02.502] [warning] [sirius_context.cpp:971] SiriusContext: disk memory space is not configured; spilling GPU or HOST data to disk is disabled. If queries run out of GPU/HOST memory, downgrades to disk will not be possible.
+[2026-12-04 17:23:02.502] [info] [sirius_context.cpp:983] SiriusContext: 1 host memory space(s) created for 1 NUMA node(s)
+[2026-12-04 17:23:02.516] [info] [sirius_context.cpp:1053] SiriusContext: cuDF pinned memory resource configured (NUMA-aware, max slab 8192 B, fallback node=0)
+[2026-12-04 17:23:02.517] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:23:02.518] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:23:02.518] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:23:02.518] [warning] [uring_reactor.cpp:200] [cucascade] uring_reactor: fixed buffers disabled: Cannot allocate memory
+[2026-12-04 17:23:02.519] [info] [sirius_context.cpp:2231] Connection opened.
+[2026-12-04 17:23:02.519] [info] [sirius_context.cpp:2257] Extension loaded: sirius
+[2026-12-04 17:23:02.519] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=1 SQL: SET enable_duckdb_fallback = false;
+[2026-12-04 17:23:02.519] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=2 SQL: CREATE VIEW lineitem_dn AS SELECT * FROM read_parquet(['/home/sai/cs254_project/tpch/cache/sirius_sf10/li_q12_dn.parquet']);
+[2026-12-04 17:23:02.523] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=3 SQL: CALL pin_table('/home/sai/cs254_project/tpch/cache/sirius_sf10/li_q12_dn.parquet', tier='gpu', name='lineitem_dn', cols=['l_shipmode','l_commitdate','l_receiptdate','l_shipdate','o_orderpriority']);
+[2026-12-04 17:23:02.524] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=1 query=3 outcome=-
+[2026-12-04 17:23:02.524] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=1 query=3 allocated=318767104 bytes peak=318767104 bytes free_blocks=768
+[2026-12-04 17:23:02.524] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=1 query=3 allocated=0 bytes peak=0 bytes reserved=0 bytes
+[2026-12-04 17:23:02.524] [info] [sirius_context.cpp:533] QueryBegin: pin_table
+[2026-12-04 17:23:02.678] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.678] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=1 query=3 allocated=321912832 bytes peak=321912832 bytes free_blocks=765
+[2026-12-04 17:23:02.678] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=1 query=3 allocated=1600820224 bytes peak=1793282560 bytes reserved=0 bytes
+[2026-12-04 17:23:02.678] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=1 query=3 outcome=ok
+[2026-12-04 17:23:02.679] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=4 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.702] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=3 query=4 outcome=-
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=3 query=4 allocated=321912832 bytes peak=321912832 bytes free_blocks=765
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=3 query=4 allocated=1600820224 bytes peak=1793282560 bytes reserved=0 bytes
+[2026-12-04 17:23:02.702] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.702] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.702] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.702] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.702] [info] [sirius_engine.cpp:253] query 3 telemetry_query=01a243cc27ae7450984e02c75d544841
+[2026-12-04 17:23:02.702] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=5 hits=0 h2d=0 miss=318 evictions=0]
+[2026-12-04 17:23:02.702] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.750] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.750] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=3 query=4 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.750] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=3 query=4 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.750] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=3 query=4 outcome=ok
+[2026-12-04 17:23:02.750] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.751] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=5 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.761] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=5 query=5 outcome=-
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=5 query=5 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=5 query=5 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.761] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.761] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.761] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.761] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.761] [info] [sirius_engine.cpp:253] query 5 telemetry_query=01a243cc27e975fe9849a5adb504be40
+[2026-12-04 17:23:02.761] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.761] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.777] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.777] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=5 query=5 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.777] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=5 query=5 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.777] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=5 query=5 outcome=ok
+[2026-12-04 17:23:02.777] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.778] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=6 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.788] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=7 query=6 outcome=-
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=7 query=6 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=7 query=6 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.788] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.788] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.788] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.788] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.788] [info] [sirius_engine.cpp:253] query 7 telemetry_query=01a243cc2804712b8ae0742f4a049970
+[2026-12-04 17:23:02.788] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.788] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.803] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.803] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=7 query=6 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.803] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=7 query=6 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.803] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=7 query=6 outcome=ok
+[2026-12-04 17:23:02.803] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.804] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=7 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.814] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=9 query=7 outcome=-
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=9 query=7 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=9 query=7 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.814] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.814] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.814] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.814] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.814] [info] [sirius_engine.cpp:253] query 9 telemetry_query=01a243cc281e7615bfb4346aad144045
+[2026-12-04 17:23:02.814] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.814] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.830] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.830] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=9 query=7 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.830] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=9 query=7 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.830] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=9 query=7 outcome=ok
+[2026-12-04 17:23:02.830] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.831] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=8 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.840] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.840] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.841] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.841] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=11 query=8 outcome=-
+[2026-12-04 17:23:02.841] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=11 query=8 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.841] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=11 query=8 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.841] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.841] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.841] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.841] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.841] [info] [sirius_engine.cpp:253] query 11 telemetry_query=01a243cc28397722ab171afc8af80b31
+[2026-12-04 17:23:02.841] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.841] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.856] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.856] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=11 query=8 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.856] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=11 query=8 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.856] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=11 query=8 outcome=ok
+[2026-12-04 17:23:02.856] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.857] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=9 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.867] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=13 query=9 outcome=-
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=13 query=9 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=13 query=9 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.867] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.867] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.867] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.867] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.867] [info] [sirius_engine.cpp:253] query 13 telemetry_query=01a243cc2853750591d4dfa01aa82797
+[2026-12-04 17:23:02.867] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.867] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.882] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.882] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=13 query=9 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.882] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=13 query=9 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.882] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=13 query=9 outcome=ok
+[2026-12-04 17:23:02.882] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.883] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=10 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.893] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=15 query=10 outcome=-
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=15 query=10 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=15 query=10 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.893] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.893] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.893] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.893] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.893] [info] [sirius_engine.cpp:253] query 15 telemetry_query=01a243cc286d7507a35856dcf933cd18
+[2026-12-04 17:23:02.893] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.893] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.909] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.909] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=15 query=10 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.909] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=15 query=10 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.909] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=15 query=10 outcome=ok
+[2026-12-04 17:23:02.909] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.910] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=11 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.920] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=17 query=11 outcome=-
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=17 query=11 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=17 query=11 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.920] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.920] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.920] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.920] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.920] [info] [sirius_engine.cpp:253] query 17 telemetry_query=01a243cc288873d8a6afb8bb519b3f91
+[2026-12-04 17:23:02.920] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.920] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.935] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.935] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=17 query=11 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.935] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=17 query=11 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.935] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=17 query=11 outcome=ok
+[2026-12-04 17:23:02.935] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.936] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=12 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.946] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=19 query=12 outcome=-
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=19 query=12 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=19 query=12 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.946] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.946] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.946] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.946] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.946] [info] [sirius_engine.cpp:253] query 19 telemetry_query=01a243cc28a2700a9200666c38831750
+[2026-12-04 17:23:02.946] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.947] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.962] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.962] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=19 query=12 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.962] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=19 query=12 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.962] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=19 query=12 outcome=ok
+[2026-12-04 17:23:02.962] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.963] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=13 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.973] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=21 query=13 outcome=-
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=21 query=13 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=21 query=13 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.973] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.973] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.973] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:02.973] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:02.973] [info] [sirius_engine.cpp:253] query 21 telemetry_query=01a243cc28bd776f9e35eaa737df657d
+[2026-12-04 17:23:02.973] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:02.973] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:02.988] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:02.988] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=21 query=13 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.988] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=21 query=13 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.988] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=21 query=13 outcome=ok
+[2026-12-04 17:23:02.988] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:02.989] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=14 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:02.999] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=23 query=14 outcome=-
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=23 query=14 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=23 query=14 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:02.999] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:02.999] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:02.999] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:03.000] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:03.000] [info] [sirius_engine.cpp:253] query 23 telemetry_query=01a243cc28d772c881e6cb56476e51ac
+[2026-12-04 17:23:03.000] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:03.000] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:03.014] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:03.014] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=23 query=14 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.015] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=23 query=14 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.015] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=23 query=14 outcome=ok
+[2026-12-04 17:23:03.015] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:03.016] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=15 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:03.027] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=25 query=15 outcome=-
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=25 query=15 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=25 query=15 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.027] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:03.027] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:03.027] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:03.027] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:03.027] [info] [sirius_engine.cpp:253] query 25 telemetry_query=01a243cc28f372c98548573dacab7767
+[2026-12-04 17:23:03.027] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:03.027] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:03.042] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:03.042] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=25 query=15 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.042] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=25 query=15 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.042] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=25 query=15 outcome=ok
+[2026-12-04 17:23:03.042] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:03.043] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=16 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:03.053] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=27 query=16 outcome=-
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=27 query=16 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=27 query=16 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.053] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:03.053] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:03.053] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:03.053] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:03.053] [info] [sirius_engine.cpp:253] query 27 telemetry_query=01a243cc290d77a3a309139a285f844d
+[2026-12-04 17:23:03.053] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:03.053] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:03.069] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:03.069] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=27 query=16 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.069] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=27 query=16 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.069] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=27 query=16 outcome=ok
+[2026-12-04 17:23:03.069] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:03.070] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=17 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:03.080] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=29 query=17 outcome=-
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=29 query=17 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=29 query=17 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.080] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:03.080] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:03.080] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:03.080] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:03.080] [info] [sirius_engine.cpp:253] query 29 telemetry_query=01a243cc292875418a3b49fc2fed35a0
+[2026-12-04 17:23:03.080] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:03.080] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:03.095] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:03.095] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=29 query=17 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.095] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=29 query=17 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.095] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=29 query=17 outcome=ok
+[2026-12-04 17:23:03.095] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:03.096] [info] [sirius_context.cpp:310] QueryBegin: instance=0x55bfa6bda3c0 connection=1 query=18 SQL: select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count, sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count from lineitem_dn where l_shipmode in ('MAIL', 'SHIP') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= CAST('1994-01-01' AS date) and l_receiptdate < CAST('1995-01-01' AS date) group by l_shipmode order by l_shipmode;
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:1974] Transparent execution: Sirius physical plan generated successfully
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:2008] Transparent execution: physical plan replaced with GPU operator
+[2026-12-04 17:23:03.106] [info] [physical_sirius_execution.cpp:201] Transparent GPU execution: executing query
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:718] [window] begin instance=0x55bfa6bda3c0 connection=1 window=31 query=18 outcome=-
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=31 query=18 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryBegin instance=0x55bfa6bda3c0 connection=1 window=31 query=18 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.106] [info] [sirius_context.cpp:533] QueryBegin: transparent_execution
+[2026-12-04 17:23:03.106] [info] [physical_sirius_execution.cpp:290] Transparent execution: reusing finalize-validated Sirius plan
+[2026-12-04 17:23:03.106] [info] [sirius_engine.cpp:366] [gpu_alloc] query allocated 1 GPU(s): [0]
+[2026-12-04 17:23:03.106] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> FILTER (id=1) -> PROJECTION (id=2) -> HASH_GROUP_BY (id=3)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=4)
+  Input: <- Pipeline #0 [on: PARTITION (id=4), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #2: MERGE_GROUP_BY (id=5) -> ORDER_BY (id=6)
+  Input: <- Pipeline #1 [on: MERGE_GROUP_BY (id=5), port: default, barrier: FULL]
+  Dependencies: Pipeline #1
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #3: SORT_SAMPLE (id=7) -> SORT_PARTITION (id=8)
+  Input: <- Pipeline #2 [on: SORT_SAMPLE (id=7), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #2
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #4: MERGE_SORT (id=9)
+  Input: <- Pipeline #3 [on: MERGE_SORT (id=9), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #5: RESULT_COLLECTOR (id=10)
+  Input: <- Pipeline #4 [on: RESULT_COLLECTOR (id=10), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+
+=== Query Plan DAG ===
+┌──────────────────────────┐
+│ Pipeline #5              │
+│ RESULT_COLLECTOR (id=10) │
+│ Input(#4): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #4              │
+│ MERGE_SORT (id=9)        │
+│ Input(#3): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #3              │
+│ SORT_PARTITION (id=8)    │
+│ SORT_SAMPLE (id=7)       │
+│ Input(#2): PIPELINE      │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #2              │
+│ ORDER_BY (id=6)          │
+│ MERGE_GROUP_BY (id=5)    │
+│ Input(#1): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #1              │
+│ PARTITION (id=4)         │
+│ Input(#0): FULL          │
+└────────────┬─────────────┘
+             │              
+┌──────────────────────────┐
+│ Pipeline #0              │
+│ HASH_GROUP_BY (id=3)     │
+│ PROJECTION (id=2)        │
+│ FILTER (id=1)            │
+│ GPU_SCAN (id=0)          │
+└──────────────────────────┘
+
+[2026-12-04 17:23:03.106] [info] [sirius_engine.cpp:253] query 31 telemetry_query=01a243cc294275359dbe34b6ee3216e5
+[2026-12-04 17:23:03.106] [info] [sirius_scan_manager.cpp:1553] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]
+[2026-12-04 17:23:03.107] [info] [sirius_scan_manager.cpp:4173] [sirius_scan_manager] assigned pinned entry 'lineitem_dn' to operator '0'
+[2026-12-04 17:23:03.122] [info] [sirius_context.cpp:584] QueryEnd
+[2026-12-04 17:23:03.122] [info] [sirius_context.cpp:237] [host_pool] HOST:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=31 query=18 allocated=321912832 bytes peak=322961408 bytes free_blocks=765
+[2026-12-04 17:23:03.122] [info] [sirius_context.cpp:252] [gpu_pool] GPU:0 QueryEnd instance=0x55bfa6bda3c0 connection=1 window=31 query=18 allocated=1600820224 bytes peak=5496661411 bytes reserved=0 bytes
+[2026-12-04 17:23:03.122] [info] [sirius_context.cpp:718] [window] end instance=0x55bfa6bda3c0 connection=1 window=31 query=18 outcome=ok
+[2026-12-04 17:23:03.122] [info] [physical_sirius_execution.cpp:527] Transparent GPU execution: query completed
+[2026-12-04 17:23:03.122] [info] [sirius_context.cpp:2248] Connection closed.
+[2026-12-04 17:23:03.126] [info] [task_scheduler.cpp:298] Task queue interrupted, exiting management event loop.
+[2026-12-04 17:23:03.126] [info] [gpu_pipeline_executor.cpp:143] GPU Pipeline Executor: task queue interrupted, stopping publisher loop
+[2026-12-04 17:23:03.127] [info] [sirius_scan_manager.cpp:1434] [sirius_scan_manager] cache summary: fs_cache: global[reads=5 hits=0 h2d=0 miss=318 evictions=0] last_cycle[reads=0 hits=0 h2d=0 miss=0 evictions=0]

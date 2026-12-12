@@ -1,0 +1,39 @@
+<section id="i-gap" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 1 · Intro &amp; Motivation</p>
+</div>
+<div class="row grow" style="gap:32px">
+<div class="card grow rise" style="padding:28px; gap:16px; --i:0">
+<p class="tag outline">Prior work · Membrane (TACO ’25)</p>
+<p class="h3">Table Denormalization</p>
+<ul class="bullets" style="font-size:24px">
+<li>Copy columns of the small tables into every row of the big table that points to them.</li>
+<li>This removes the join: each row of the big table already holds what it needs, so the bank never has to look at another table.</li>
+<li><strong>Catch:</strong> either copy every column (full denormalization), which blows up storage, or know the queries ahead of time and copy only the columns they filter on.</li>
+</ul>
+</div>
+<div class="card grow" style="padding:28px; gap:16px; opacity:0">
+<p class="tag outline">Prior work · BLIMP (ISCA ’26)</p>
+<p class="h3">Put a core in every bank</p>
+<ul class="bullets" style="font-size:24px">
+<li>Place a RISC-V processor in each DDR4 bank to perform general database operations.</li>
+<li><strong>Catch:</strong> GDDR7 and HBM dies have tight area &amp; thermal budgets so there is no room for a full core per bank.</li>
+<li><strong>Budgets:</strong>
+<ul style="margin-top:6px">
+<li>Area: a GDDR7 bank is 2–5× smaller than a DDR4 bank, so a core that is 4 % of a DDR4 bank becomes 7–22 % of a GDDR7 bank.</li>
+<li>Heat per cm²: DDR4 ≈ 0.5 W, GDDR ≈ 6 W, HBM 18–29 W.</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="card grow hot" style="padding:28px; gap:16px; opacity:0">
+<p class="tag coral">This work · Sieve</p>
+<p class="h3">Tiny PU + SieveTile data layout</p>
+<ul style="flex:0 0 auto; font-family:'Source Serif 4', Georgia, serif; font-size:24px; line-height:1.45; margin:0" class="bullets">
+        <li>A small processing unit in each bank runs filters and semi-joins.</li>
+        <li><b>Observation:</b> Most joins, across many datasets, are foreign-key–primary-key joins. Laying the data out around that one key captures most queries, so there is no need to denormalize.</li>
+      </ul>
+</div>
+</div>
+<aside>About 55 seconds. Filtering a single table in a DRAM bank is straightforward — each row is checked against a constant. Joins are the hard part, because testing a row depends on another table. Earlier PIM systems took two paths that don't work well for GPU memory. Membrane denormalizes: it copies columns of the small tables into every row of the big table that points to them, which removes the join: each row already holds what it needs, so the bank never has to look at another table. The catch is that you either copy every column, which blows up storage, or you know the queries ahead of time and copy only the columns they filter on.</aside>
+</section>

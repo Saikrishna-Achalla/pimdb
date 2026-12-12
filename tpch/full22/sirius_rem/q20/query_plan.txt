@@ -1,0 +1,154 @@
+[2026-12-11 11:16:21.458] [info] [sirius_engine.cpp:412] Query Plan:
+=== Pipeline Overview ===
+Pipeline #0: GPU_SCAN (id=0) -> PROJECTION (id=1)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #1: PARTITION (id=2)
+  Input: <- Pipeline #0 [on: PARTITION (id=2), port: default, barrier: FULL]
+  Dependencies: Pipeline #0
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #2: CONCAT (id=3)
+  Input: <- Pipeline #1 [on: CONCAT (id=3), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #1
+  Output: -> HASH_JOIN [port: build, barrier: PARTIAL]
+Pipeline #3: GPU_SCAN (id=4) -> PROJECTION (id=5) -> HASH_GROUP_BY (id=6)
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #4: PARTITION (id=7)
+  Input: <- Pipeline #3 [on: PARTITION (id=7), port: default, barrier: FULL]
+  Dependencies: Pipeline #3
+  Output: -> MERGE_GROUP_BY [port: default, barrier: FULL]
+Pipeline #5: MERGE_GROUP_BY (id=8) -> PROJECTION (id=9)
+  Input: <- Pipeline #4 [on: MERGE_GROUP_BY (id=8), port: default, barrier: FULL]
+  Dependencies: Pipeline #4
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #6: PARTITION (id=10)
+  Input: <- Pipeline #5 [on: PARTITION (id=10), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #5
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #7: CONCAT (id=11)
+  Input: <- Pipeline #6 [on: CONCAT (id=11), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #6
+  Output: -> HASH_JOIN [port: default, barrier: PARTIAL]
+Pipeline #8: HASH_JOIN (id=12) -> PROJECTION (id=13)
+  Input: <- Pipeline #2 [on: HASH_JOIN (id=12), port: build, barrier: PARTIAL]
+  Input: <- Pipeline #7 [on: HASH_JOIN (id=12), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #2, Pipeline #7
+  Output: -> PARTITION [port: default, barrier: FULL]
+Pipeline #9: PARTITION (id=14)
+  Input: <- Pipeline #8 [on: PARTITION (id=14), port: default, barrier: FULL]
+  Dependencies: Pipeline #8
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #10: CONCAT (id=15)
+  Input: <- Pipeline #9 [on: CONCAT (id=15), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #9
+  Output: -> HASH_JOIN [port: build, barrier: PARTIAL]
+Pipeline #11: GPU_SCAN (id=16)
+  Output: -> PARTITION [port: default, barrier: PARTIAL]
+Pipeline #12: PARTITION (id=17)
+  Input: <- Pipeline #11 [on: PARTITION (id=17), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #11
+  Output: -> CONCAT [port: default, barrier: PARTIAL]
+Pipeline #13: CONCAT (id=18)
+  Input: <- Pipeline #12 [on: CONCAT (id=18), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #12
+  Output: -> HASH_JOIN [port: default, barrier: PARTIAL]
+Pipeline #14: HASH_JOIN (id=19) -> ORDER_BY (id=20)
+  Input: <- Pipeline #10 [on: HASH_JOIN (id=19), port: build, barrier: PARTIAL]
+  Input: <- Pipeline #13 [on: HASH_JOIN (id=19), port: default, barrier: PARTIAL]
+  Dependencies: Pipeline #10, Pipeline #13
+  Output: -> SORT_SAMPLE [port: default, barrier: PIPELINE]
+Pipeline #15: SORT_SAMPLE (id=21) -> SORT_PARTITION (id=22)
+  Input: <- Pipeline #14 [on: SORT_SAMPLE (id=21), port: default, barrier: PIPELINE]
+  Dependencies: Pipeline #14
+  Output: -> MERGE_SORT [port: default, barrier: FULL]
+Pipeline #16: MERGE_SORT (id=23)
+  Input: <- Pipeline #15 [on: MERGE_SORT (id=23), port: default, barrier: FULL]
+  Dependencies: Pipeline #15
+  Output: -> RESULT_COLLECTOR [port: default, barrier: FULL]
+Pipeline #17: RESULT_COLLECTOR (id=24)
+  Input: <- Pipeline #16 [on: RESULT_COLLECTOR (id=24), port: default, barrier: FULL]
+  Dependencies: Pipeline #16
+
+=== Query Plan DAG ===
+┌──────────────────────────┐                                                        
+│ Pipeline #17             │                                                        
+│ RESULT_COLLECTOR (id=24) │                                                        
+│ Input(#16): FULL         │                                                        
+└────────────┬─────────────┘                                                        
+             │                                                                      
+┌──────────────────────────┐                                                        
+│ Pipeline #16             │                                                        
+│ MERGE_SORT (id=23)       │                                                        
+│ Input(#15): FULL         │                                                        
+└────────────┬─────────────┘                                                        
+             │                                                                      
+┌──────────────────────────┐                                                        
+│ Pipeline #15             │                                                        
+│ SORT_PARTITION (id=22)   │                                                        
+│ SORT_SAMPLE (id=21)      │                                                        
+│ Input(#14): PIPELINE     │                                                        
+└────────────┬─────────────┘                                                        
+             │                                                                      
+┌──────────────────────────┐                                                        
+│ Pipeline #14             │                                                        
+│ ORDER_BY (id=20)         │                                                        
+│ HASH_JOIN (id=19)        │                                                        
+│   type: SEMI             │                                                        
+│ Input(#10): PARTIAL      │                                                        
+│ Input(#13): PARTIAL      │                                                        
+└────────────┬─────────────┘                                                        
+             ┌───────────────────────────────────────────────────────┐              
+             │                                                       │              
+┌──────────────────────────┐                            ┌──────────────────────────┐
+│ Pipeline #10             │                            │ Pipeline #13             │
+│ CONCAT (id=15)           │                            │ CONCAT (id=18)           │
+│ Input(#9): PARTIAL       │                            │ Input(#12): PARTIAL      │
+└────────────┬─────────────┘                            └────────────┬─────────────┘
+             │                                                       │              
+┌──────────────────────────┐                            ┌──────────────────────────┐
+│ Pipeline #9              │                            │ Pipeline #12             │
+│ PARTITION (id=14)        │                            │ PARTITION (id=17)        │
+│ Input(#8): FULL          │                            │ Input(#11): PARTIAL      │
+└────────────┬─────────────┘                            └────────────┬─────────────┘
+             │                                                       │              
+┌──────────────────────────┐                            ┌──────────────────────────┐
+│ Pipeline #8              │                            │ Pipeline #11             │
+│ PROJECTION (id=13)       │                            │ GPU_SCAN (id=16)         │
+│ HASH_JOIN (id=12)        │                            │                          │
+│   type: INNER            │                            │                          │
+│ Input(#2): PARTIAL       │                            │                          │
+│ Input(#7): PARTIAL       │                            │                          │
+└────────────┬─────────────┘                            └──────────────────────────┘
+             ┌───────────────────────────┐                                          
+             │                           │                                          
+┌──────────────────────────┐┌──────────────────────────┐                            
+│ Pipeline #2              ││ Pipeline #7              │                            
+│ CONCAT (id=3)            ││ CONCAT (id=11)           │                            
+│ Input(#1): PARTIAL       ││ Input(#6): PARTIAL       │                            
+└────────────┬─────────────┘└────────────┬─────────────┘                            
+             │                           │                                          
+┌──────────────────────────┐┌──────────────────────────┐                            
+│ Pipeline #1              ││ Pipeline #6              │                            
+│ PARTITION (id=2)         ││ PARTITION (id=10)        │                            
+│ Input(#0): FULL          ││ Input(#5): PARTIAL       │                            
+└────────────┬─────────────┘└────────────┬─────────────┘                            
+             │                           │                                          
+┌──────────────────────────┐┌──────────────────────────┐                            
+│ Pipeline #0              ││ Pipeline #5              │                            
+│ PROJECTION (id=1)        ││ PROJECTION (id=9)        │                            
+│ GPU_SCAN (id=0)          ││ MERGE_GROUP_BY (id=8)    │                            
+│                          ││ Input(#4): FULL          │                            
+└──────────────────────────┘└────────────┬─────────────┘                            
+                                         │                                          
+                            ┌──────────────────────────┐                            
+                            │ Pipeline #4              │                            
+                            │ PARTITION (id=7)         │                            
+                            │ Input(#3): FULL          │                            
+                            └────────────┬─────────────┘                            
+                                         │                                          
+                            ┌──────────────────────────┐                            
+                            │ Pipeline #3              │                            
+                            │ HASH_GROUP_BY (id=6)     │                            
+                            │ PROJECTION (id=5)        │                            
+                            │ GPU_SCAN (id=4)          │                            
+                            └──────────────────────────┘                            
+

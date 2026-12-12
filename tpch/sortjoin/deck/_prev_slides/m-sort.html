@@ -1,0 +1,33 @@
+<section id="m-sort" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 2 · The idea</p>
+<h2 class="title">Sorted by order key, 512 rows need only 256 bits of the bitmap</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:1060px; padding:32px; gap:16px; --i:0">
+<p class="label" style="color:#2e716c">Order bitmap: 1 bit per order, orders numbered 0 … 15 M−1</p>
+<div class="row" style="gap:4px"><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#2e716c"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#ddd5c4"></div><div class="cell" style="width:40px; background:#2e716c"></div></div>
+<div class="row" style="gap:0"><div style="width:440px"></div><div style="width:348px; height:12px; background:#d4573a"></div></div>
+<p class="mono rust" style="padding-left:440px">window: 256 bits, sent with the command</p>
+<p class="arrow" style="text-align:left; padding-left:590px">↓</p>
+<p class="label rust">One all-bank command: 512 consecutive lineitem rows</p>
+<div class="row" style="gap:8px">
+<p class="chip coral grow">bank 0 · rows 0–31</p><p class="chip coral grow">bank 1 · 32–63</p><p class="chip sand" style="width:80px">…</p><p class="chip coral grow">bank 15 · 480–511</p>
+</div>
+<p class="body">Each row stores one extra byte: the low 8 bits of its order number. That byte picks its bit in the window.</p>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="label">Orders covered by one command, SF10 data</p>
+<table class="tbl" style="font-size:26px">
+<tr><th style="width:52%">Rows per command</th><th style="width:24%; text-align:right">Max</th><th style="width:24%; text-align:right">Fits</th></tr>
+<tr><td>128</td><td style="text-align:right">48</td><td style="text-align:right">yes</td></tr>
+<tr><td>512 (used)</td><td style="text-align:right; color:#a9412a">157</td><td style="text-align:right">yes</td></tr>
+<tr><td>1,024</td><td style="text-align:right">292</td><td style="text-align:right">no</td></tr>
+<tr><td>512, raw keys</td><td style="text-align:right">634</td><td style="text-align:right">no</td></tr>
+</table>
+<p class="body muted">“Fits” means within 256 consecutive order numbers. Raw TPC-H order keys have gaps, so orders are renumbered densely at load.</p>
+<div class="strip fadein" style="--i:2"><p class="body">The sort is the table’s own key. No query is looked at.</p></div>
+</div>
+</div>
+<aside>About 75 seconds. This is the core idea. lineitem is stored in order-key order, which is how TPC-H generates it anyway, and orders are numbered densely from zero. Rows are dealt to the 16 banks in runs of 32, so one all-bank command covers 512 consecutive lineitem rows. On the real scale-factor-10 data, 512 consecutive rows belong to at most 157 orders, 129 on average. So all of them fall inside 256 consecutive order numbers, and 256 bits of the order bitmap, one column word, is all the bank needs for that command. That slice is the window. Each lineitem row stores one extra byte, the low 8 bits of its order number, and that byte selects its bit in the window. The table on the right shows why 512: at 1,024 rows per command, about half the blocks span more than 256 orders; with the raw TPC-H keys, which have gaps, even 512 rows don't fit. None of this depends on the queries: the sort is the table's own key.</aside>
+</section>

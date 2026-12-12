@@ -1,0 +1,25 @@
+<section id="q-gpu" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 1 · GPU only</p>
+<h2 class="title">On a GPU, every step reads its columns over the memory bus</h2>
+</div>
+<div class="row grow" style="gap:40px">
+<div class="card rise" style="width:980px; padding:32px; gap:14px; --i:0">
+<p class="label">Best GPU-only plan, generic operators</p>
+<div class="step"><p class="stepnum bg-teal">1</p><p class="chip teal" style="width:380px">filter orders</p><p class="body grow">o_orderdate → bitmap, 1 bit per order (1.9 MB)</p></div>
+<div class="step"><p class="stepnum bg-teal">2</p><p class="chip teal" style="width:380px">find lineitem rows</p><p class="body grow">rows of the passing orders (join)</p></div>
+<div class="step"><p class="stepnum bg-teal">3</p><p class="chip teal" style="width:380px">filter lineitem</p><p class="body grow">read l_shipdate of those rows, compare</p></div>
+<div class="step"><p class="stepnum bg-teal">4</p><p class="chip teal" style="width:380px">compact</p><p class="body grow">list of surviving row ids</p></div>
+<div class="step"><p class="stepnum bg-teal">5</p><p class="chip teal" style="width:380px">gather + group</p><p class="body grow">price, discount → revenue per order</p></div>
+<div class="grow"></div>
+<p class="body muted">Steps 2–4 touch lineitem, the 60 M-row table. In Q3 only 0.5 % of its rows (302 K) survive.</p>
+</div>
+<div class="col grow" style="gap:24px">
+<div class="col fadein" style="gap:6px; --i:1"><p class="label rust">Where the bytes go</p><p class="body">Steps 2–4 move lineitem columns from DRAM to the GPU only to throw most rows away.</p></div>
+<div class="col fadein" style="gap:6px; --i:2"><p class="label rust">What the bank sees</p><p class="body">Inside the DRAM, the 16 banks of a channel read 224 GB/s together; its bus carries 28 GB/s, 8× less.</p></div>
+<div class="strip fadein" style="--i:3"><p class="body">Goal: do the filters and the join test next to the banks, so only survivors cross the bus.</p></div>
+</div>
+</div>
+<p class="footer">Plans measured on the RTX 5070; the baseline is the fastest of every GPU-only plan tried, on the same sorted data</p>
+<aside>About 45 seconds. How a GPU runs this today with generic operators. First, filter orders on the date and write a bitmap with one bit per order, 1.9 megabytes. Second, find the lineitem rows of the passing orders: that is the join. Third, read the ship date of those rows and compare. Fourth, compact the survivors into a list of row ids. Fifth, gather price and discount and sum per order. Steps two to four all touch the 60-million-row table, and in Q3 only half a percent of its rows survive, so most of those bytes cross the memory bus to be thrown away. Inside the DRAM, the 16 banks of one channel together read 224 gigabytes per second, eight times what the channel's bus can carry out. So the goal is to do the filters and the join test next to the banks, and send only the survivors. The baseline used later is the fastest of every GPU-only plan we measured, on the same sorted data.</aside>
+</section>

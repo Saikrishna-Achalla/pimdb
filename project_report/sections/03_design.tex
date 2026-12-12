@@ -1,0 +1,236 @@
+\section{Sieve Design}
+\label{sec:design}
+
+\sieve splits each query plan into parts that run in the DRAM banks and in the GPU.
+Scans of small tables and filters that pass most records run faster on the GPU and stay there.
+Scans of large tables with filters that pass few records, together with their semi-joins to a parent table, run in the banks and return to the GPU a bitmap with one bit per record indicating the surviving records.
+\sieve's cost-based compiler decides, for each query, which of its scans run in the banks (Section~\ref{sec:design-compiler}).
+The GPU then reads the surviving records and runs the remaining operators, such as gathers, group-by aggregation, and sorting.
+
+%-------------------------------------------------------------------------------
+\subsection{SieveTile Layout}
+\label{sec:design-layout}
+
+A DRAM \emph{row} is 2\,KB and a \emph{word} is a 32\,B piece of it.
+At load time, \sieve gives every record of a table a \emph{dense ID}: its position $0, 1, 2, \ldots$ in primary-key order (or in an order that groups related records, Section~\ref{sec:design-semijoin}), and every foreign key that refers to the table is rewritten to that ID.
+Replacing natural keys with dense integer surrogate keys assigned during loading is standard data-warehouse practice~\cite{kimball2013toolkit,msfabric2026dimtables,databricks2026dimmodel}, and column stores already use such dense keys to turn joins into lookups by position~\cite{abadi2008columnrow}.
+
+An all-bank command activates every bank of a channel and makes all of them perform the same operation at the same DRAM row and word address.
+Because the banks work in lockstep, they must all work on the same attribute at the same time, so the data must be arranged to fit this model: each attribute must sit at the same word offset of the same DRAM row in every bank.
+\sievetile meets this requirement by placing each table at three levels: steps, channels, and banks (Figure~\ref{fig:design}a).
+
+\textbf{\emph{Steps.}}
+Each PU keeps its results in a 256-bit mask, one bit per record.
+The mask is as wide as one 32\,B DRAM word, so each bank's results for a step leave in a single \texttt{PRD} (Table~\ref{tab:cmds}, Section~\ref{sec:design-pu}).
+A bank therefore works on 256 records before it sends its mask to the GPU and the 16 banks of a channel work on $16 \times 256 = 4{,}096$ records at a time, so \sievetile cuts every table into \emph{steps} of 4,096 consecutive records, the amount one channel processes in one pass.
+
+\textbf{\emph{Channels.}}
+Step~$g$ is stored in channel $g \bmod C$, where $C$ is the number of channels, so consecutive steps land in different channels.
+A scan of a table thus keeps all channels busy at the same time, and every channel processes the same number of steps.
+
+\textbf{\emph{Banks.}}
+Within a step, each bank holds 256 of the 4,096 records and stores each of their attributes in a block of consecutive words at the same offset in every bank, so one all-bank command reads the same attribute in all banks (Figure~\ref{fig:design}a).
+Values have a fixed width of 8, 16, or 32 bits, with strings replaced by sorted integer codes~\cite{abadi2006compression}.
+Records are dealt to the banks in runs of 32 consecutive records: bank~0 takes records 0--31, bank~1 takes records 32--63, and so on, starting again at bank~0 after bank~15, which the semi-join layout below relies on.
+Bit~$k$ of a bank's mask represents the same record whichever attribute is tested, so predicates on different attributes combine with a plain AND.
+
+\textbf{\emph{Semi-join layout.}}
+In a semi-join, a child record is kept only if its parent record passed the parent's filters (Section~\ref{sec:design-semijoin}).
+The passing parents are marked in a bitmap, and each PU checks a child record by looking up its parent's bit in a 256-bit \emph{window} of this bitmap held in the PU's register V (Section~\ref{sec:design-pu}).
+To support this, the child table is stored sorted by its foreign key, which is its parent's dense ID, and each child record stores the least significant byte (LSB) of that ID as an extra 8-bit attribute (attribute K in Figure~\ref{fig:design}a) that gives the position of the parent's bit in the window.
+The LSB identifies the parent only if all records checked by one command refer to at most 256 consecutive dense IDs.
+One command reads one word of this 8-bit attribute in every bank, 32 records per bank and 512 in total, and because records are dealt to the banks in runs of 32, these 512 are consecutive child records.
+Since the child is sorted, they refer to a short run of consecutive parents, and the compiler checks at load time that every such run spans at most 256 parents.
+
+\begin{table}[t]
+\caption{Sieve's PIM commands. Every command except \texttt{PRD} goes to all 16 banks of a channel.}
+\label{tab:cmds}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.78\columnwidth}@{}}
+\toprule
+Command & What it does \\
+\midrule
+\texttt{ACTab}   & Open the same DRAM row in every bank. \\
+\texttt{PWGB}    & Write one word to the global buffer: the filter bounds lo and hi with their settings, which the banks load, or a 256-bit bitmap window. \\
+\texttt{PCMP}    & Filter: test each value in the word for $\text{lo} \le x \le \text{hi}$ and put the result bits into M. \\
+\texttt{PLD ROW} & Load V from a word of the open DRAM row. \\
+\texttt{PLD GB}  & Load V from the global buffer (a 256-bit bitmap window). \\
+\texttt{PSEL}    & Semi-join: look up each 8-bit key's bit in V and put the result bits into M. \\
+\texttt{PCC}     & Compare each value in X with the matching value in V ($=$, $<$, \ldots) and put the result bits into M. \\
+\texttt{PMC}     & Copy, AND or OR one of M, M1 and V into M or M1. \\
+\texttt{PRD}     & Read one bank's M out to the GPU over the data bus. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\definecolor{bankfill}{RGB}{252,222,196}
+\definecolor{bankdraw}{RGB}{150,95,55}
+\definecolor{pufill}{RGB}{214,230,246}
+\definecolor{pudraw}{RGB}{60,110,170}
+\definecolor{bcast}{RGB}{200,30,30}
+\definecolor{bdata}{RGB}{40,130,60}
+\definecolor{colA}{RGB}{214,230,246}
+\definecolor{colB}{RGB}{214,240,214}
+\definecolor{colK}{RGB}{252,222,196}
+\begin{minipage}[b]{0.51\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily, x=1mm, y=1mm]
+% table strip
+\node[anchor=south, font=\scriptsize\bfseries\sffamily] at (8,46) {Table};
+\foreach \i/\lab/\ch in {0/{records 0--4,095}/0, 1/{records 4,096--8,191}/1} {
+  \draw[fill=gray!12] (0,38-\i*10) rectangle (16,46-\i*10);
+  \node[font=\tiny\sffamily, align=center] at (8,42-\i*10) {step \i\\\lab};
+  \draw[-{Latex[length=1.2mm]}, gray!60!black] (16,42-\i*10) -- (20,42-\i*10) node[right, font=\tiny\sffamily] {ch \ch};
+}
+\node at (8,24.5) {$\vdots$};
+\node[font=\tiny\sffamily, align=center] at (8,19) {steps go to the\\channels in turn};
+% one channel: banks
+\node[anchor=west, font=\scriptsize\bfseries\sffamily] at (36,47) {Step 0 inside channel 0};
+\foreach \w in {0,16,24,32,63} { \node[font=\tiny\sffamily, gray!60!black] at (37+\w*0.8,43.5) {\w}; }
+\node[font=\tiny\sffamily, gray!60!black, anchor=south] at (37+63*0.8,45.5) {word};
+\foreach \b/\y in {0/37, 1/31, 15/22} {
+  \node[anchor=east, font=\tiny\sffamily] at (36.5,\y+2) {Bank \b};
+  \draw[fill=colA, draw=pudraw] (37,\y) rectangle (37+16*0.8,\y+4);
+  \draw[fill=colB, draw=bdata] (37+16*0.8,\y) rectangle (37+24*0.8,\y+4);
+  \draw[fill=colK, draw=bankdraw] (37+24*0.8,\y) rectangle (37+32*0.8,\y+4);
+  \draw[fill=gray!8, draw=gray!50] (37+32*0.8,\y) rectangle (37+64*0.8,\y+4);
+  \node[font=\tiny\sffamily] at (37+8*0.8,\y+2) {attr A (16-bit)};
+  \node[font=\tiny\sffamily] at (37+20*0.8,\y+2) {B (8b)};
+  \node[font=\tiny\sffamily] at (37+28*0.8,\y+2) {K (8b)};
+  \node[font=\tiny\sffamily, gray!60!black] at (37+48*0.8,\y+2) {more attributes};
+}
+\node at (62,28.2) {$\vdots$};
+% lockstep read of one word
+\draw[bcast, thick, dashed] (37+22.9*0.8,21) rectangle (37+23.9*0.8,42);
+\node[font=\tiny\sffamily, align=left, anchor=north west, text=bcast] at (31,19.5) {One command reads the same word in all 16 banks\\(512 consecutive records of attribute B).};
+\end{tikzpicture}\\[0.5mm]
+{\footnotesize (a) SieveTile layout}
+\end{minipage}%
+\hfill
+\begin{minipage}[b]{0.47\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily, x=1mm, y=1mm,
+  reg/.style={draw=pudraw, fill=pufill, minimum height=4.6mm, inner sep=1pt, font=\tiny\sffamily, align=center},
+  lg/.style={draw=gray!60!black, fill=white, rounded corners=1.5pt, minimum height=5mm, inner sep=1.5pt, font=\tiny\sffamily, align=center},
+  src/.style={draw=gray!60, fill=gray!18, minimum height=4.6mm, inner sep=1.5pt, font=\tiny\sffamily, align=center},
+  ar/.style={-{Latex[length=1.1mm]}, thick, gray!60!black},
+  ln/.style={thick, gray!60!black},
+]
+\node[src, minimum width=20mm] (rb) at (24,47) {Row buffer\\(2\,KB open DRAM row)};
+\node[src, minimum width=22mm, fill=gray!10] (gb) at (54,47) {Global buffer\\(shared by all banks)};
+\node[reg, minimum width=15mm] (C) at (6,35) {lo, hi,\\width, op};
+\node[reg, minimum width=14mm] (X) at (24,35) {X (256 b)};
+\node[reg, minimum width=14mm] (V) at (54,35) {V (256 b)};
+\draw[ar, bdata] (rb) -- (X);
+\draw[ar, bdata] (rb.east) -- (V.north west);
+\draw[ar, bcast] (gb) -- (V);
+\draw[ln, bcast] (gb.south west) ++(2,0) |- (6,41.5);
+\draw[ar, bcast] (6,41.5) -- (C);
+% X bus and V bus
+\draw[ln] (X.south) -- (24,27.5);
+\draw[ln] (10,27.5) -- (50,27.5);
+\fill[gray!60!black] (24,27.5) circle (0.5);
+\draw[ln] (V.south) -- (54,29.5);
+\draw[ln] (32,29.5) -- (58,29.5);
+\fill[gray!60!black] (54,29.5) circle (0.5);
+\node[lg, minimum width=17mm] (rc) at (8,19) {Range check\\lo $\le x \le$ hi};
+\node[lg, minimum width=17mm] (lk) at (31,19) {Lookup\\V[$x$] (8-bit $x$)};
+\node[lg, minimum width=17mm] (cc) at (54,19) {Compare\\$x$ vs.\ V lane};
+\draw[ar] (10,27.5) -- (10,21.5);
+\draw[ar] (29,27.5) -- (29,21.5);
+\draw[ar] (50,27.5) -- (50,21.5);
+\draw[ar] (33,29.5) -- (33,21.5);
+\draw[ar] (58,29.5) -- (58,21.5);
+\draw[ar, bcast] (C.south) ++(-1,0) -- (5,21.5);
+\node[lg, minimum width=40mm] (mu) at (31,9.5) {Mask update: SET / AND / OR};
+\node[reg, minimum width=14mm] (M) at (22,1) {M (256 b)};
+\node[reg, minimum width=14mm] (M1) at (44,1) {M1 (256 b)};
+\draw[ar] (rc) -- (mu);
+\draw[ar] (lk) -- (mu);
+\draw[ar] (cc) -- (mu);
+\draw[ar] (mu.south -| M) -- (M);
+\draw[ar, {Latex[length=1.1mm]}-{Latex[length=1.1mm]}] (M) -- (M1);
+\draw[ar, line width=1.3pt] (M.west) -- ++(-8,0) node[left, font=\tiny\sffamily, align=right] {to GPU\\(data bus)};
+\end{tikzpicture}\\[0.5mm]
+{\footnotesize (b) Processing unit (one per bank)}
+\end{minipage}
+\caption{(a)~SieveTile places every attribute at the same word offset in all 16 banks, so one all-bank command reads the same attribute in every bank. (b)~The PU: five registers and three small compare units, with no core or cache.}
+\label{fig:design}
+\end{figure*}
+
+%-------------------------------------------------------------------------------
+\subsection{Processing Unit and Commands}
+\label{sec:design-pu}
+
+Each bank has a PU beside its row buffer (Figure~\ref{fig:design}b).
+It has five registers: X holds the word just read from the open DRAM row, V holds a second word from that DRAM row or from the global buffer, M holds the bank's 256-bit result mask, M1 holds a second mask for combining predicates with OR, and a configuration register holds the bounds and settings of the current operation.
+Three compare units test every value in X at once: a range check against the bounds, a lookup of each 8-bit value in V, and a comparison with the matching value in V.
+Their result bits are written into M or are ANDed or ORed with the bits already there.
+The PU has no core, instruction memory, or cache; it only carries out the commands in Table~\ref{tab:cmds}.
+One small decoder per channel turns each command into the control signals of the channel's 16 PUs.
+
+%-------------------------------------------------------------------------------
+\subsection{Filters}
+\label{sec:design-filter}
+
+A filter runs in four stages.
+(1)~Before each predicate, \texttt{PWGB} writes its bounds and settings to the global buffer, and every PU loads them.
+(2)~For each step, \texttt{ACTab} opens the DRAM row that holds the filtered attribute in all banks, and \texttt{PCMP}, issued once per word of that attribute, checks every value in the word at once and sets the bit of each passing record in M.
+(3)~Each further predicate ANDs its bits into M, and predicates on attributes in the same DRAM row reuse the open row.
+\texttt{PCC} compares two attributes of the same record after \texttt{PLD ROW} loads the second attribute's word into V.
+For an OR of predicate groups, \texttt{PMC} copies the first group's mask into M1 and later ORs it back into M.
+(4)~\texttt{PRD} sends M, 32\,B per bank, to the GPU.
+
+%-------------------------------------------------------------------------------
+\subsection{Semi-Joins}
+\label{sec:design-semijoin}
+
+\sieve first marks the passing parents in a bitmap with one bit per parent, built by a GPU kernel or by an earlier bank scan of the parent table, and then scans the child table step by step.
+Because of the semi-join layout (Section~\ref{sec:design-layout}), the controller needs only 256 bits of the parent bitmap for each group of 512 child records.
+It writes this window to the global buffer with \texttt{PWGB}, ordered so that bit~$p$ belongs to the parent whose dense ID has LSB~$p$, and \texttt{PLD GB} copies it into V in every bank.
+\texttt{PSEL} then reads a word of the child's LSB attribute, uses each record's LSB to pick its parent's bit from V, and ANDs the result into M.
+The child's own filters run on the same records as in Section~\ref{sec:design-filter} and AND their bits into the same mask, so a single pass applies both the filters and the semi-join before \texttt{PRD} reads M out.
+The resulting bitmap of the child can in turn serve as the parent bitmap for a table one level further down, so a chain of semi-joins runs as a chain of bank scans.
+
+The same commands also cover two related cases.
+If a parent's dense IDs are assigned so that records sharing an attribute value (for example, the same region) get consecutive IDs, a filter on that attribute selects a range of IDs, and the semi-join becomes a \texttt{PCMP} range check on the child's foreign key.
+Likewise, a filter on an 8-bit attribute, such as a short IN-list over at most 256 codes, loads those codes as a bitmap into V and runs as a \texttt{PSEL}.
+
+% Results figure, declared here so it lands at the top of the Results page.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_tpch22_sirius}
+\caption{TPC-H SF10 on Sirius, including SQL planning.}
+\label{fig:tpch-sirius}
+\vspace{1mm}
+\includegraphics[width=\textwidth]{fig_tpch22_cuda}
+\caption{TPC-H SF10 with handwritten CUDA kernels. Bars above 2\,ms are cut off and labeled with their time.}
+\label{fig:tpch-baremetal}
+\vspace{1mm}
+\begin{minipage}[t]{0.495\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_ssb13_sirius}
+\caption{SSB SF10 on Sirius, including SQL planning.}
+\label{fig:ssb-sirius}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.495\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_ssb13_cuda}
+\caption{SSB SF10 with handwritten CUDA kernels.}
+\label{fig:ssb-baremetal}
+\end{minipage}
+\end{figure*}
+
+%-------------------------------------------------------------------------------
+\subsection{Compiler with Cost-Based PIM Offloading}
+\label{sec:design-compiler}
+
+The compiler takes the optimized query plan and marks the scans the banks can run: filters that are ranges, equalities, or comparisons between two attributes of the same record, IN-list filters on 8-bit attributes, and semi-joins on a sorted foreign key that passed the load-time check of Section~\ref{sec:design-layout}.
+It lowers each such scan into the command sequence for one step, placing predicates on the same DRAM row back to back so that each row is opened once.
+A cost model then compares three options for each query: everything on the GPU, the scan of the largest table in the banks, or a chain of bank scans linked by semi-joins.
+Bank time follows from the command sequence plus two 150\,ns mode switches and the hand-offs to and from the GPU, GPU time comes from rates measured once with calibration kernels, and selectivity is estimated from the minimum and maximum of each attribute in every step, recorded at load time~\cite{moerkotte1998sma}.
+The compiler picks the cheapest option, which keeps small tables and filters that pass most records on the GPU, with no per-query tuning.

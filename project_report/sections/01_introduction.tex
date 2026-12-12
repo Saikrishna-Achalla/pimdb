@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:intro}
+
+Online analytical processing (OLAP) sits at the core of modern data infrastructure, powering interactive dashboards, enterprise decision support, and feature preparation for machine learning pipelines.
+For a long time, in-memory analytical database management systems (DBMSes) were designed primarily around multicore CPUs~\cite{boncz2005x100,leis2014morsel,raasveldt2019duckdb}.
+However, as datasets have grown and GPUs have become ubiquitous across modern datacenters, analytical query processing has increasingly shifted from CPUs to GPUs~\cite{bress2014gpudb,shanbhag2020crystal,cao2023gpudb,heavyai2026heavydb,nvidia2026cudf,aramburu2025theseus,yogatama2026sirius}.
+Columnar relational operators can make use of a GPU's massive data parallelism and high external memory bandwidth, which far exceeds that of CPU memory channels.
+Yet even on GPUs, analytical queries remain fundamentally bottlenecked by data movement: query execution spends most of its time transferring large volumes of data across the off-chip memory bus between DRAM and the GPU cores, leaving much of the processor's compute capacity underutilized~\cite{shanbhag2020crystal}.
+
+Bank-level Processing-in-Memory (PIM) directly addresses this data-movement bottleneck by placing lightweight compute logic next to each DRAM bank's row buffer~\cite{he2020newton,lee2021hbmpim,kwon2021hbmpim,lee2022gddr6aim}.
+Because all banks within a memory channel can be activated and read in parallel, the aggregate internal bandwidth inside DRAM far exceeds the bandwidth of the external data bus connecting memory to the host processor.
+Performing simple, data-intensive operations such as filters directly inside the banks reduces the volume of data that crosses the memory bus, while leaving more complex operations to the host processor, which provides far more compute power and full access across memory for irregular data movement.
+
+Moving bank-level PIM from CPU systems to GPU systems fundamentally changes the architectural constraints.
+Prior database PIM proposals were designed around CPU hosts attached to commodity DDR memory~\cite{baumstark2023pim,lim2023pidjoin,lee2024spidjoin,frouzakis2025pimdal,shekar2026membrane,devic2026bank,bernhardt2023pimdb,zhao2025pushtap}.
+Compared to DDR modules, high-bandwidth GPU memories such as GDDR7~\cite{jedec2024gddr7} and HBM~\cite{jedec2022hbm3} pack smaller banks into much tighter die area and operate under far stricter thermal budgets~\cite{lee2021hbmpim,lee2022gddr6aim,oconnor2017fgdram}.
+Therefore, a bank-level unit for GPU analytics cannot afford heavy per-bank logic or large local scratchpads.
+
+Under these tight per-bank budgets, supporting multi-table joins inside DRAM is a challenge.
+Evaluating a single-table filter in a bank is straightforward because each database record (table row) is compared independently against constants, requiring minimal logic.
+Joins are much harder because deciding whether a record survives depends on matching keys in another table, yet each bank only sees its own local data, has no cross-bank communication, and cannot fit a hash table in tiny per-bank registers.
+Existing CPU-oriented database PIM designs handle joins through one of two strategies, neither of which fits GPU PIM architectures well:
+\begin{itemize}
+    \item \emph{Schema denormalization:} Systems such as Membrane~\cite{shekar2026membrane} avoid in-memory hash tables altogether by pre-joining tables ahead of time~\cite{li2014widetable}. They copy dimension attributes into every referencing record of the fact table so joins reduce to single-table bank filters. Denormalization increases the dataset size, which does not suit GPUs well because of their lower memory capacity~\cite{li2025gpubeyond}. Membrane reports that full denormalization adds 73\% storage overhead on the Star Schema Benchmark (SSB)~\cite{oneil2009ssb} and exceeds available system memory on TPC-H~\cite{tpc2026tpch}, whereas partial denormalization still adds 9--17\% storage overhead and requires knowing the query workload ahead of time to choose which dimension attributes to copy.
+    \item \emph{General-purpose per-bank cores:} Systems such as BLIMP~\cite{devic2022topim,devic2026bank} place a programmable processor core inside every DDR bank and replicate a row-buffer-aligned hash table into each bank's DRAM rows, using the local core to hash keys, open target DRAM rows independently per bank, and chase collision chains. While practical in commodity DDR chips, replicating hash tables across hundreds of banks and provisioning a full core per bank to drive independent, random row activations exceeds the tight capacity, area, and thermal budgets of GDDR7 and HBM dies.
+\end{itemize}
+
+In this paper, we present \sieve, a lightweight bank-level PIM architecture co-designed with \sievetile, a bank-aligned data layout for GPU analytics.
+Our key observation is that across analytical workloads, the overwhelming majority of joins are foreign-key--primary-key joins.
+Rather than copying dimension attributes into fact tables or placing a programmable core in every bank, \sievetile organizes tables around their join keys so that a small, fixed-function Processing Unit (PU) in each DRAM bank can execute both filters and semi-joins.
+During query execution, \sieve returns only a compact one-bit-per-record survivor bitmap across the memory bus, leaving payload gathers, aggregations, and sorting to the GPU. However, offloading to PIM is not beneficial for every table or predicate: tiny dimension tables, filters that pass most records, and joins on unsorted foreign keys are faster to perform on the GPU. Therefore, 
+\sieve pairs its query compiler with a cost-based offloading mechanism that selectively sends filter and semi-join work to the DRAM banks.
+
+In summary, this paper makes the following contributions:
+\begin{itemize}
+    \item \textbf{\sieve and \sievetile co-design:} We design a lightweight per-bank Processing Unit together with a key-ordered, bank-aligned data layout that executes filters and foreign-key--primary-key semi-joins in DRAM without schema denormalization or per-bank processor cores.
+    \item \textbf{Compiler with cost-based PIM offloading:} We build a compiler and cost model that lower eligible filters and semi-joins into PIM commands while keeping tiny tables, filters that pass most records, and joins on unsorted foreign keys on the GPU.
+    \item \textbf{Synthesized and verified RTL:} We implement the per-bank PU and channel decoder in SystemVerilog, verify bit-exact correctness on real benchmark data, and evaluate area and power via logic synthesis.
+    \item \textbf{Bloat-free CUDA baselines and two-tier evaluation:} We implement handwritten CUDA operator kernels that strip away SQL planning and query-engine overhead, and evaluate \sieve both inside the Sirius GPU analytics engine~\cite{yogatama2026sirius} and against these lean GPU kernels across TPC-H and SSB.
+\end{itemize}

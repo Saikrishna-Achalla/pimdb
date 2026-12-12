@@ -1,0 +1,42 @@
+<section id="r-takeaways" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 3 · Key Findings &amp; Limits</p>
+<h2 class="title">What works, and what remains open</h2>
+</div>
+<div class="row grow" style="gap:36px">
+<div class="card grow hot rise" style="padding:28px 32px; gap:18px; --i:0">
+<p class="tag coral">Key Findings</p>
+<div class="col" style="gap:6px">
+<p class="label rust">One tiny PU + SieveTile — zero hardware churn</p>
+<p class="body">The exact same <strong>20.2 K-gate/bank</strong> PU and <strong>SieveTile</strong> layout handle filters, TPC-H joins, SSB star joins, and string predicates (0 RTL errors; DuckDB exact).</p>
+</div>
+<div class="col" style="gap:6px">
+<p class="label rust">Filter-heavy star schemas gain the most</p>
+<p class="body">SSB (<strong>2.12×</strong>) beats TPC-H (<strong>1.30×</strong>) because hierarchical keys push every dimension predicate straight into one bank scan.</p>
+</div>
+<div class="col" style="gap:6px">
+<p class="label rust">Cost-based gating is essential</p>
+<p class="body">Keeping small tables and unsorted FKs on the GPU prevents slowdowns — calibrated on TPC-H alone, the gate gets <strong>12/13</strong> right on SSB.</p>
+</div>
+</div>
+<div class="card grow rise" style="padding:28px 32px; gap:18px; --i:1">
+<p class="tag outline">Honest Limits &amp; Next Steps</p>
+<div class="col" style="gap:6px">
+<p class="label">Hardware model gaps</p>
+<p class="body">Simulator does not yet model an all-bank activate power limit or DRAM/GPU energy savings.</p>
+</div>
+<div class="col" style="gap:6px">
+<p class="label">Read-mostly workload assumption</p>
+<p class="body">Sorted keys and hierarchical IDs target analytical warehouses; frequent row inserts require maintenance or re-encoding.</p>
+</div>
+<div class="col" style="gap:6px">
+<p class="label">Next steps</p>
+<p class="body">Add power/energy modeling, scale beyond SF10, and test irregular multi-way join benchmarks (JOB / IMDb).</p>
+</div>
+</div>
+</div>
+<div class="strip fadein" style="--i:2">
+<p class="body"><strong>Methodology:</strong> GPU kernels measured on RTX 5070 (same sorted layout) · bank scans simulated in Ramulator 2.1 GDDR7 PIM · RTL replayed on real data.</p>
+</div>
+<aside>About 50 seconds. To wrap up with our key findings and honest limits. First, one tiny 20-kilogate general PU — with zero hardware changes — handles single-table filters, TPC-H semi-joins, SSB star joins, and string filters, verified bit-exact against DuckDB and with zero RTL errors. Second, star schemas like SSB gain more (2.12x vs. 1.30x on TPC-H) because hierarchical keys eliminate host-side join phases altogether. Third, the cost gate matters: trained only on TPC-H, it gets 12 of 13 SSB queries right out of sample. On the honest limits side: we have not yet modeled all-bank activate power limits or energy, the layout targets read-mostly analytics rather than heavy updates, and next we want to add energy modeling and test harder multi-way joins like JOB.</aside>
+</section>

@@ -1,0 +1,22 @@
+<section id="r-q3time" class="content" data-transition="fade">
+<div class="head">
+<p class="kicker">Part 3 · Q3 timeline</p>
+<h2 class="title">Q3 goes from 0.67 ms to 0.39 ms: 1.71×</h2>
+</div>
+<div class="card rise" style="padding:32px; gap:18px; --i:0">
+<div class="barrow"><p class="barlabel" style="width:200px">GPU only</p><div class="row" style="gap:2px"><div class="seg bar-teal" style="width:264px"></div><div class="seg bar-teal" style="width:413px; opacity:0.75"></div><div class="seg bar-ink" style="width:261px"></div></div><p class="mono">0.670 ms</p></div>
+<div class="barrow"><p class="barlabel" style="width:200px">GPU + PIM</p><div class="row" style="gap:2px"><div class="seg bar-teal" style="width:23px"></div><div class="seg bar-coral" style="width:45px"></div><div class="seg bar-teal" style="width:29px"></div><div class="seg bar-coral" style="width:128px"></div><div class="seg bar-teal" style="width:59px"></div><div class="seg bar-ink" style="width:259px"></div><div class="seg bar-sand" style="width:5px"></div></div><p class="mono">0.391 ms</p></div>
+<div class="row" style="gap:24px; padding-left:216px"><p class="chip teal">GPU filters, join, compact</p><p class="chip coral">bank scans</p><p class="chip ink">GPU revenue, group, top 10</p></div>
+</div>
+<div class="rise" style="--i:1">
+<table class="tbl" style="font-size:26px">
+<tr><th style="width:46%">Part of the query</th><th style="width:18%; text-align:right">GPU only</th><th style="width:36%; text-align:right">GPU + PIM</th></tr>
+<tr><td>customer and orders filters, customer join</td><td style="text-align:right">0.189</td><td style="text-align:right">GPU 0.016 + bank 0.032</td></tr>
+<tr><td>orders → lineitem join, ship date</td><td style="text-align:right">0.295</td><td style="text-align:right">GPU 0.021 + bank 0.092</td></tr>
+<tr><td>compact the survivors</td><td style="text-align:right">in row 2</td><td style="text-align:right">GPU 0.042</td></tr>
+<tr><td>revenue, group by order, top 10</td><td style="text-align:right">0.186</td><td style="text-align:right">GPU 0.185</td></tr>
+</table>
+</div>
+<p class="footer">ms · GPU + PIM also pays a 0.004 ms offload gate · GPU parts measured (RTX 5070, median of 3 × 25 runs) · bank scans simulated, each with 2 mode switches and 2 hand-offs</p>
+<aside>About 75 seconds. Where Q3's time goes, to scale. The top bar is the best GPU-only plan on the same sorted tables: 0.67 milliseconds. About 0.19 go to the customer and orders filters and the customer join, 0.29 to finding the lineitem rows of the passing orders and testing the ship date, and 0.19 to the revenue, grouping and top 10. The bottom bar is GPU plus PIM: 0.39 milliseconds. The first two parts shrink from 0.48 to 0.16 milliseconds: the GPU only filters customers and cuts windows, and the bank scans orders in 32 microseconds and lineitem in 92, each including two mode switches and two GPU hand-offs. The GPU then compacts the survivor bitmap in 42 microseconds, and the final part, the arithmetic and grouping, is unchanged at 0.19 milliseconds. Speedup 1.71 times. The GPU parts are measured on the RTX 5070; the bank scans are simulated.</aside>
+</section>

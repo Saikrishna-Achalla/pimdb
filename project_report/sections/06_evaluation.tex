@@ -1,0 +1,44 @@
+%===============================================================================
+\section{Results}
+\label{sec:results}
+%===============================================================================
+
+\begin{table}[t]
+\caption{PU area and power (SAED14, 438\,MHz).}
+\label{tab:area}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Full PU & Filter only \\
+\midrule
+Area, 14\,nm logic        & 0.0063\,mm$^2$ & 0.0013\,mm$^2$ \\
+Area, DRAM process        & 0.032\,mm$^2$  & 0.0065\,mm$^2$ \\
+Share of a GDDR7 bank     & 2.5--5.3\%     & 0.5--1.1\% \\
+Power, one PU             & 1.79\,mW       & 0.50\,mW \\
+Power, 64 PUs (16\,Gb)    & 115\,mW        & 32\,mW \\
+Energy per command        & 4.1\,pJ        & 1.1\,pJ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All results can be reproduced from \url{https://github.com/Saikrishna-Achalla/pimdb}.
+Figure~\ref{fig:tpch-sirius} compares Sirius alone with Sirius plus \sieve on all 22 TPC-H queries~\cite{tpc2026tpch} at scale factor (SF) 10.
+Including SQL planning, \sieve speeds up the suite by 1.32$\times$ (geometric mean), and by 1.47$\times$ on the 16 queries it offloads.
+In Figure~\ref{fig:tpch-sirius}, the banks take only a small share of each query's time, yet many queries finish much sooner: the banks pass only the surviving records to the rest of the pipeline, so the GPU operators that used to dominate the time now process far less data.
+Figure~\ref{fig:tpch-baremetal} repeats the comparison with handwritten CUDA kernels, which remove Sirius's overhead; here \sieve gives 1.26$\times$ over all 22 queries (up to 2.16$\times$ on Q20) and 1.44$\times$ on the 14 it offloads.
+The cost model decides separately for each baseline, so the offloaded queries differ from Figure~\ref{fig:tpch-sirius}.
+Figures~\ref{fig:ssb-sirius} and~\ref{fig:ssb-baremetal} repeat both comparisons on the 13 SSB queries~\cite{oneil2009ssb} at SF10, where \sieve offloads every query: it is 1.52$\times$ faster than Sirius including SQL planning and 2.12$\times$ faster than the handwritten kernels (up to 3.32$\times$ on Q4.2).
+The one loss is Q3.4 on the handwritten kernels, which the GPU alone finishes 10\% sooner.
+
+\textbf{\emph{Area and power.}}
+Table~\ref{tab:area} gives the PU's area and power from Synopsys Design Compiler and PrimePower on the SAED14 14\,nm library at 438\,MHz, one command per cycle.
+Logic in a DRAM process is about 10$\times$ less dense than in a logic process~\cite{devaux2019upmem,kim1999merged}, so, following Pimba~\cite{kim2025pimba}, we scale the area to 10\,nm, the node class of current GDDR7 processes, and multiply it by 10.
+At the reported GDDR7 densities of 0.19--0.41\,Gb/mm$^2$~\cite{semianalysis2026isscc}, one 256\,Mb bank occupies 0.61--1.30\,mm$^2$, so the full PU adds 2.5--5.3\% of the bank's area.
+A filter-only PU, without the semi-join logic, is a fifth of that size, and the 64 PUs of a 16\,Gb device draw 115\,mW.
+The channel decoder adds 47\,$\mu$m$^2$ at 14\,nm.
+
+\textbf{\emph{RTL check.}}
+To check the RTL, we replayed the exact command streams of 11 channels from TPC-H Q3, Q4, Q7, Q10 and Q21 (6,716 steps) through the RTL of one channel, its decoder and 16 PUs: all 107,456 mask words it read out match the functional model.
+
