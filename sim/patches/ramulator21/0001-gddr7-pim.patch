@@ -1,0 +1,542 @@
+diff --git a/python/ramulator/dram/__init__.py b/python/ramulator/dram/__init__.py
+index 91f8771..7ae2637 100644
+--- a/python/ramulator/dram/__init__.py
++++ b/python/ramulator/dram/__init__.py
+@@ -12,6 +12,7 @@ from .ddr5 import DDR5
+ from .ddr5_vrr import DDR5_VRR
+ from .gddr6 import GDDR6
+ from .gddr7 import GDDR7
++from .gddr7_pim import GDDR7_PIM
+ from .hbm1 import HBM1
+ from .hbm2 import HBM2
+ from .hbm3 import HBM3
+@@ -19,4 +20,4 @@ from .hbm4 import HBM4
+ from .lpddr5 import LPDDR5
+ from .lpddr6 import LPDDR6
+ 
+-__all__ = ['DDR3', 'DDR4', 'DDR4_PUM', 'DDR4_VRR', 'DDR5', 'DDR5_VRR', 'GDDR6', 'GDDR7', 'HBM1', 'HBM2', 'HBM3', 'HBM4', 'LPDDR5', 'LPDDR6']
++__all__ = ['DDR3', 'DDR4', 'DDR4_PUM', 'DDR4_VRR', 'DDR5', 'DDR5_VRR', 'GDDR6', 'GDDR7', 'GDDR7_PIM', 'HBM1', 'HBM2', 'HBM3', 'HBM4', 'LPDDR5', 'LPDDR6']
+diff --git a/python/ramulator/dram/gddr7_pim.py b/python/ramulator/dram/gddr7_pim.py
+new file mode 100644
+index 0000000..0332885
+--- /dev/null
++++ b/python/ramulator/dram/gddr7_pim.py
+@@ -0,0 +1,111 @@
++"""
++GDDR7 with bank-level processing units (AiM-style lockstep), for the pimdb project.
++
++The device is Ramulator's GDDR7, unchanged: same levels, organization and timing presets. This variant only adds
++commands that the controller sends to all 16 banks of a channel at once (bank address -1):
++
++  ACTab   open one row in every bank                     (row bus; timed as ACT on every bank)
++  PCMP    compare one 32 B word of the open row per bank (column bus; timed as RD on every bank, no data bus)
++  PALU    add/sub/shift/select one word per bank         (as PCMP)
++  PMUL    multiply one word per bank                     (as PCMP)
++  PGAG    group-aggregate one word per bank              (as PCMP)
++  PWB     write one result word back into the open row   (column bus; timed as WR on every bank, no data bus)
++  PRD     read unit registers (masks, sums) to the host  (column bus + data bus, timed as RD on the bus; no row)
++  PWGB    write constants to the channel's global buffer (column bus + data bus, timed as WR on the bus; no row)
++
++Every rule reuses a GDDR7 parameter (nRCDRD, nRCDWR, nCCDSB, nRTPSB, nWR, nWTRSB, nRP, nRAS, nRC, nRRD, ...),
++so the all-bank commands inherit Ramulator's GDDR7 timing exactly. Two parameters are new and belong to the
++processing unit, not the DRAM: nPULAT (result of a compare/ALU/aggregate ready for write-back or read-out) and
++nPULATMUL (same for a multiply). They are design assumptions, set in ns and converted at the device clock.
++
++An all-bank activate counts as one activate for nRRD; Ramulator's GDDR7 has no four-activate window, so nothing
++staggers the 16 bank openings. That is the base model's behaviour, not an addition.
++"""
++
++import math
++
++from ramulator.dram.gddr7 import GDDR7
++from ramulator.dram.spec import TimingConstraint
++
++P_READ = ["PCMP", "PALU", "PMUL", "PGAG"]
++P_ALL = P_READ + ["PWB"]
++
++
++def _extend(constraints):
++    """GDDR7's constraints with the PIM commands added where the matching GDDR7 command appears."""
++    out = []
++    for c in constraints:
++        pre, fol = list(c.preceding), list(c.following)
++        rd_pre, rd_fol = any(x in ("RD", "RDA") for x in pre), any(x in ("RD", "RDA") for x in fol)
++        wr_pre, wr_fol = any(x in ("WR", "WRA") for x in pre), any(x in ("WR", "WRA") for x in fol)
++        # activates: ACTab wherever ACT appears (bank rules apply to every bank; channel nRRD counts it once)
++        if "ACT" in pre:
++            pre.append("ACTab")
++        if "ACT" in fol:
++            fol.append("ACTab")
++        lat = c.latency
++        if c.level == "Bank":
++            # array-side rules: compute commands read the array like RD, write-back writes it like WR. Only the
++            # plain RD/WR rules (not the auto-precharge RDA/WRA ones): the PIM commands never auto-precharge.
++            plain = lat != "nWL + nBL + max(nWR - nRTPSB, nWTRSB)"
++            if plain and "RD" in c.preceding:
++                pre += P_READ
++            if plain and "RD" in c.following:
++                fol += P_READ
++            if plain and "WR" in c.preceding:
++                pre.append("PWB")
++            if plain and "WR" in c.following:
++                fol.append("PWB")
++        else:
++            if lat == "nCCD":
++                # column-command spacing: every column command, internal or not
++                if rd_pre or wr_pre:
++                    pre += P_ALL + ["PRD", "PWGB"]
++                if rd_fol or wr_fol:
++                    fol += P_ALL + ["PRD", "PWGB"]
++            elif lat == "nRTPSB" and "PREab" in fol:
++                pre += P_READ
++            elif lat == "nWL + nBL + nWR" and "PREab" in fol:
++                pre.append("PWB")
++            elif lat == "nRTW":
++                pre.append("PRD")          # data-bus turnaround: only commands that use the data bus
++                fol.append("PWGB")
++            elif lat == "nWL + nBL + nWTR":
++                pre.append("PWGB")
++                fol.append("PRD")
++            elif lat == "nRDREFab":
++                pre.append("PRD")
++        out.append(TimingConstraint(c.level, sorted(set(pre), key=pre.index), sorted(set(fol), key=fol.index),
++                                    lat, window=c.window, sibling=c.sibling))
++    return out
++
++
++class GDDR7_PIM(GDDR7):
++    name = "GDDR7_PIM"
++
++    commands = GDDR7.commands + ["ACTab"] + P_ALL + ["PRD", "PWGB"]
++
++    command_cycles = dict(GDDR7.command_cycles, ACTab=2, PCMP=2, PALU=2, PMUL=2, PGAG=2, PWB=2, PRD=2, PWGB=2)
++
++    row_commands = GDDR7.row_commands + ["ACTab"]
++    column_commands = GDDR7.column_commands + P_ALL + ["PRD", "PWGB"]
++
++    timing_params = GDDR7.timing_params[:-1] + ["nPULAT", "nPULATMUL"] + GDDR7.timing_params[-1:]
++
++    timing_constraints = _extend(GDDR7.timing_constraints) + [
++        # unit pipeline: a result is ready for write-back / read-out nPULAT (nPULATMUL) after its command
++        TimingConstraint("Channel", ["PCMP", "PALU", "PGAG"], ["PWB", "PRD"], "nPULAT"),
++        TimingConstraint("Channel", ["PMUL"], ["PWB", "PRD"], "nPULATMUL"),
++    ]
++
++    @classmethod
++    def resolve_secondary_timings(cls, timing_dict, org_dict):
++        GDDR7.resolve_secondary_timings(timing_dict, org_dict)
++        tCK = timing_dict["tCK_ps"]
++        # design assumptions of the processing unit (pimdb isr_spec.json): 1 ns pipeline, 3 ns for a multiply
++        timing_dict["nPULAT"] = math.ceil(1000 / tCK)
++        timing_dict["nPULATMUL"] = math.ceil(3000 / tCK)
++
++
++GDDR7_PIM.org_presets = dict(GDDR7.org_presets)
++GDDR7_PIM.timing_presets = {k: dict(v) for k, v in GDDR7.timing_presets.items()}
+diff --git a/src/ramulator/controller/controller_base.cpp b/src/ramulator/controller/controller_base.cpp
+index 46f1087..1316206 100644
+--- a/src/ramulator/controller/controller_base.cpp
++++ b/src/ramulator/controller/controller_base.cpp
+@@ -249,6 +249,11 @@ void ControllerBase::retire_request(ReqBuffer::iterator& req_it, ReqBuffer& buff
+     s_num_write_reqs_served++;
+   } else if (req_it->type_id == -1) {
+     s_num_maintenance_reqs_served++;
++  } else if (req_it->type_id >= 2) {
++    // pimdb: a processing-unit command completes when its terminal command issues
++    if (req_it->callback) {
++      req_it->callback(*req_it);
++    }
+   }
+   // Maintenance/direct-command requests are removed once their terminal command issues.
+   buffer.remove(req_it);
+diff --git a/src/ramulator/dram/CMakeLists.txt b/src/ramulator/dram/CMakeLists.txt
+index ce8046f..aa0c1ca 100644
+--- a/src/ramulator/dram/CMakeLists.txt
++++ b/src/ramulator/dram/CMakeLists.txt
+@@ -25,6 +25,9 @@ target_sources(
+   commands/AAP.h  commands/AP.h
+   commands/GB_MOV.h  commands/LC_MOV.h
+   commands/PMAJ3.h  commands/PNOT.h
++  commands/PIMCOL.h  commands/ACTab.h
++  commands/PCMP.h  commands/PALU.h  commands/PMUL.h  commands/PGAG.h  commands/PWB.h
++  commands/PRD.h  commands/PWGB.h
+   commands/populate.h
+ 
+   impl/DDR3.cpp
+@@ -41,6 +44,7 @@ target_sources(
+   impl/LPDDR6.cpp
+   impl/GDDR6.cpp
+   impl/GDDR7.cpp
++  impl/GDDR7_PIM.cpp
+ )
+ 
+ target_link_libraries(
+diff --git a/src/ramulator/dram/commands/ACTab.h b/src/ramulator/dram/commands/ACTab.h
+new file mode 100644
+index 0000000..9674766
+--- /dev/null
++++ b/src/ramulator/dram/commands/ACTab.h
+@@ -0,0 +1,25 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_ACTAB_H
++#define RAMULATOR_DRAM_COMMANDS_ACTAB_H
++
++#include "ramulator/dram/commands/ACT.h"
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++// All-bank activate: ACT::action on every bank (same row). Not marked is_opening: a PIM request stays in the
++// controller's in-order priority buffer instead of moving to the per-bank active buffer.
++template <class T>
++struct ACTab {
++  static constexpr DRAMCommandMeta meta = {};
++  static constexpr BankTarget bank_target = BankTarget::All;
++  static void action(DRAMNode* bank, int cmd, const AddrVec_t& addr_vec, Clk_t clk) {
++    ACT<T>::action(bank, cmd, addr_vec, clk);
++  }
++  static int preq(DRAMNode* bank, int cmd, const AddrVec_t& addr_vec, Clk_t) {
++    return pim_row_preq<T>(bank, cmd, addr_vec) == T::Command::PREab ? T::Command::PREab : cmd;
++  }
++};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_ACTAB_H
+diff --git a/src/ramulator/dram/commands/PALU.h b/src/ramulator/dram/commands/PALU.h
+new file mode 100644
+index 0000000..c08edf0
+--- /dev/null
++++ b/src/ramulator/dram/commands/PALU.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PALU_H
++#define RAMULATOR_DRAM_COMMANDS_PALU_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PALU : PIMCOL<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PALU_H
+diff --git a/src/ramulator/dram/commands/PCMP.h b/src/ramulator/dram/commands/PCMP.h
+new file mode 100644
+index 0000000..cf9fbd6
+--- /dev/null
++++ b/src/ramulator/dram/commands/PCMP.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PCMP_H
++#define RAMULATOR_DRAM_COMMANDS_PCMP_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PCMP : PIMCOL<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PCMP_H
+diff --git a/src/ramulator/dram/commands/PGAG.h b/src/ramulator/dram/commands/PGAG.h
+new file mode 100644
+index 0000000..20308df
+--- /dev/null
++++ b/src/ramulator/dram/commands/PGAG.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PGAG_H
++#define RAMULATOR_DRAM_COMMANDS_PGAG_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PGAG : PIMCOL<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PGAG_H
+diff --git a/src/ramulator/dram/commands/PIMCOL.h b/src/ramulator/dram/commands/PIMCOL.h
+new file mode 100644
+index 0000000..f512091
+--- /dev/null
++++ b/src/ramulator/dram/commands/PIMCOL.h
+@@ -0,0 +1,48 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PIMCOL_H
++#define RAMULATOR_DRAM_COMMANDS_PIMCOL_H
++
++#include <stdexcept>
++
++#include "ramulator/dram/node.h"
++
++namespace Ramulator::Cmd {
++
++// Bank-level PIM (AiM-style lockstep): one command acts on every bank of the channel at the same row and column
++// (addr_vec bank = -1). A column command needs that row open in every bank: a bank open to another row asks for
++// PREab, a closed bank for ACTab. The PIM controller path keeps all banks in the same state, so the first bank
++// that disagrees decides.
++template <class T>
++int pim_row_preq(DRAMNode* bank, int cmd, const AddrVec_t& addr_vec) {
++  switch (bank->m_state) {
++    case T::State::Closed:
++      return T::Command::ACTab;
++    case T::State::Opened:
++      if (bank->m_row_state.find(addr_vec[T::Level::Row]) != bank->m_row_state.end()) {
++        return cmd;
++      }
++      return T::Command::PREab;
++    default:
++      throw std::runtime_error("[PIM] Invalid bank state!");
++  }
++}
++
++// A column command of the processing units that reads (or writes) one 32 B word of the open row in every bank.
++template <class T>
++struct PIMCOL {
++  static constexpr DRAMCommandMeta meta = {.is_accessing = true};
++  static constexpr BankTarget bank_target = BankTarget::All;
++  static int preq(DRAMNode* bank, int cmd, const AddrVec_t& addr_vec, Clk_t) {
++    return pim_row_preq<T>(bank, cmd, addr_vec);
++  }
++};
++
++// A command that touches only the units' registers or the channel's global buffer: no row needed.
++template <class T>
++struct PIMREG {
++  static constexpr DRAMCommandMeta meta = {};
++  static constexpr BankTarget bank_target = BankTarget::All;
++};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PIMCOL_H
+diff --git a/src/ramulator/dram/commands/PMUL.h b/src/ramulator/dram/commands/PMUL.h
+new file mode 100644
+index 0000000..3faef12
+--- /dev/null
++++ b/src/ramulator/dram/commands/PMUL.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PMUL_H
++#define RAMULATOR_DRAM_COMMANDS_PMUL_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PMUL : PIMCOL<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PMUL_H
+diff --git a/src/ramulator/dram/commands/PRD.h b/src/ramulator/dram/commands/PRD.h
+new file mode 100644
+index 0000000..64ba4c3
+--- /dev/null
++++ b/src/ramulator/dram/commands/PRD.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PRD_H
++#define RAMULATOR_DRAM_COMMANDS_PRD_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PRD : PIMREG<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PRD_H
+diff --git a/src/ramulator/dram/commands/PWB.h b/src/ramulator/dram/commands/PWB.h
+new file mode 100644
+index 0000000..5156407
+--- /dev/null
++++ b/src/ramulator/dram/commands/PWB.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PWB_H
++#define RAMULATOR_DRAM_COMMANDS_PWB_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PWB : PIMCOL<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PWB_H
+diff --git a/src/ramulator/dram/commands/PWGB.h b/src/ramulator/dram/commands/PWGB.h
+new file mode 100644
+index 0000000..73ee68c
+--- /dev/null
++++ b/src/ramulator/dram/commands/PWGB.h
+@@ -0,0 +1,13 @@
++#ifndef RAMULATOR_DRAM_COMMANDS_PWGB_H
++#define RAMULATOR_DRAM_COMMANDS_PWGB_H
++
++#include "ramulator/dram/commands/PIMCOL.h"
++
++namespace Ramulator::Cmd {
++
++template <class T>
++struct PWGB : PIMREG<T> {};
++
++}  // namespace Ramulator::Cmd
++
++#endif  // RAMULATOR_DRAM_COMMANDS_PWGB_H
+diff --git a/src/ramulator/dram/impl/GDDR7_PIM.cpp b/src/ramulator/dram/impl/GDDR7_PIM.cpp
+new file mode 100644
+index 0000000..186083a
+--- /dev/null
++++ b/src/ramulator/dram/impl/GDDR7_PIM.cpp
+@@ -0,0 +1,129 @@
++/******************************************************************************
++ * AUTO-GENERATED FILE — DO NOT EDIT
++ *
++ * Generated by: python -m ramulator codegen
++ * Source:       python/ramulator/dram/gddr7_pim.py
++ *
++ * Regenerate:   python -m ramulator codegen GDDR7_PIM
++ ******************************************************************************/
++#include "ramulator/dram/dram_spec.h"
++
++#include "ramulator/dram/commands/populate.h"
++#include "ramulator/dram/commands/ACT.h"
++#include "ramulator/dram/commands/ACTab.h"
++#include "ramulator/dram/commands/PALU.h"
++#include "ramulator/dram/commands/PCMP.h"
++#include "ramulator/dram/commands/PGAG.h"
++#include "ramulator/dram/commands/PMUL.h"
++#include "ramulator/dram/commands/PRD.h"
++#include "ramulator/dram/commands/PREab.h"
++#include "ramulator/dram/commands/PREpb.h"
++#include "ramulator/dram/commands/PWB.h"
++#include "ramulator/dram/commands/PWGB.h"
++#include "ramulator/dram/commands/RCKSTOP.h"
++#include "ramulator/dram/commands/RCKSTRT.h"
++#include "ramulator/dram/commands/RD.h"
++#include "ramulator/dram/commands/RDA.h"
++#include "ramulator/dram/commands/REFab.h"
++#include "ramulator/dram/commands/REFpb.h"
++#include "ramulator/dram/commands/RFMab.h"
++#include "ramulator/dram/commands/RFMpb.h"
++#include "ramulator/dram/commands/WR.h"
++#include "ramulator/dram/commands/WRA.h"
++
++namespace Ramulator {
++
++class GDDR7_PIM : public DRAMSpec {
++ public:
++  struct Level {
++    enum : int { Channel, Bank, Row, Column, COUNT };
++  };
++  struct Command {
++    enum : int { ACT, PREpb, PREab, RD, WR, RDA, WRA, REFab, REFpb, RFMab, RFMpb, RCKSTRT, RCKSTOP, ACTab, PCMP, PALU, PMUL, PGAG, PWB, PRD, PWGB, COUNT };
++  };
++  struct State {
++    enum : int { Opened, Closed, N_A, COUNT };
++  };
++  struct Timing {
++    enum : int {
++    rate, nBL, nRL, nWL, nDQERL, nRCDRD, nRCDWR, nRP, nRAS, nRC, nRRD, nRREFD, nRPD, nRTPSB, nPPD, nWR, nCCD, nCCDSB,
++    nWTR, nWTRSB, nRTW, nREFI, nREFIpb, nRFCab, nRFCpb, nRDREFab, nRFMab, nRFMpb, nRCKSTRT2RD, nRD2RCKSTOP,
++    nRCKSP2ST, nRCKST2SP, nRCKSTOP_LAT, nRCKEN, nRCK_LS, nRCKPST, nPULAT, nPULATMUL, tCK_ps, COUNT
++    };
++  };
++
++  using CommandImpls = std::tuple<
++      Cmd::ACT<GDDR7_PIM>, Cmd::PREpb<GDDR7_PIM>, Cmd::PREab<GDDR7_PIM>, Cmd::RD<GDDR7_PIM>, Cmd::WR<GDDR7_PIM>,
++      Cmd::RDA<GDDR7_PIM>, Cmd::WRA<GDDR7_PIM>, Cmd::REFab<GDDR7_PIM>, Cmd::REFpb<GDDR7_PIM>, Cmd::RFMab<GDDR7_PIM>,
++      Cmd::RFMpb<GDDR7_PIM>, Cmd::RCKSTRT<GDDR7_PIM>, Cmd::RCKSTOP<GDDR7_PIM>, Cmd::ACTab<GDDR7_PIM>,
++      Cmd::PCMP<GDDR7_PIM>, Cmd::PALU<GDDR7_PIM>, Cmd::PMUL<GDDR7_PIM>, Cmd::PGAG<GDDR7_PIM>, Cmd::PWB<GDDR7_PIM>,
++      Cmd::PRD<GDDR7_PIM>, Cmd::PWGB<GDDR7_PIM>
++  >;
++
++  GDDR7_PIM(const ConfigNode& config) {
++    // Counts
++    level_count = Level::COUNT;
++    command_count = Command::COUNT;
++    state_count = State::COUNT;
++    timing_count = Timing::COUNT;
++
++    // String name maps + reverse lookup vectors
++    set_names(levels, level_names, {"Channel", "Bank", "Row", "Column"});
++    set_names(commands, command_names, {"ACT", "PREpb", "PREab", "RD", "WR", "RDA", "WRA", "REFab", "REFpb", "RFMab", "RFMpb", "RCKSTRT", "RCKSTOP", "ACTab", "PCMP", "PALU", "PMUL", "PGAG", "PWB", "PRD", "PWGB"});
++    set_names(states, state_names, {"Opened", "Closed", "N_A"});
++    set_names(timings, timing_names, {
++        "rate", "nBL", "nRL", "nWL", "nDQERL", "nRCDRD", "nRCDWR", "nRP", "nRAS", "nRC", "nRRD", "nRREFD", "nRPD",
++        "nRTPSB", "nPPD", "nWR", "nCCD", "nCCDSB", "nWTR", "nWTRSB", "nRTW", "nREFI", "nREFIpb", "nRFCab", "nRFCpb",
++        "nRDREFab", "nRFMab", "nRFMpb", "nRCKSTRT2RD", "nRD2RCKSTOP", "nRCKSP2ST", "nRCKST2SP", "nRCKSTOP_LAT",
++        "nRCKEN", "nRCK_LS", "nRCKPST", "nPULAT", "nPULATMUL", "tCK_ps"
++    });
++
++    // Static spec data
++    internal_prefetch_size = 32;
++    init_states = {
++        State::N_A,           // Channel
++        State::Closed,        // Bank
++        State::Closed,        // Row
++        State::N_A,           // Column
++    };
++    supported_requests = {
++        Command::RD,        // Read -> RD
++        Command::WR,        // Write -> WR
++    };
++
++    // Runtime config (organization, timing values, timing constraints)
++    load_config(config);
++
++    // Command handlers (function pointers, metadata, bank targets)
++    populate_commands(CommandImpls{}, *this);
++
++      // Bus classification (for dual-bus controllers)
++      command_meta[Command::ACT].is_row_command = true;
++      command_meta[Command::PREpb].is_row_command = true;
++      command_meta[Command::PREab].is_row_command = true;
++      command_meta[Command::REFab].is_row_command = true;
++      command_meta[Command::REFpb].is_row_command = true;
++      command_meta[Command::RFMab].is_row_command = true;
++      command_meta[Command::RFMpb].is_row_command = true;
++      command_meta[Command::ACTab].is_row_command = true;
++      command_meta[Command::RD].is_column_command = true;
++      command_meta[Command::WR].is_column_command = true;
++      command_meta[Command::RDA].is_column_command = true;
++      command_meta[Command::WRA].is_column_command = true;
++      command_meta[Command::RCKSTRT].is_column_command = true;
++      command_meta[Command::RCKSTOP].is_column_command = true;
++      command_meta[Command::PCMP].is_column_command = true;
++      command_meta[Command::PALU].is_column_command = true;
++      command_meta[Command::PMUL].is_column_command = true;
++      command_meta[Command::PGAG].is_column_command = true;
++      command_meta[Command::PWB].is_column_command = true;
++      command_meta[Command::PRD].is_column_command = true;
++      command_meta[Command::PWGB].is_column_command = true;
++  }
++};
++
++// Self-registration
++static bool _dram_gddr7_pim = DRAMSpec::register_standard(
++    "GDDR7_PIM", [](const ConfigNode& config) { return std::make_unique<GDDR7_PIM>(config); });
++
++}  // namespace Ramulator
+diff --git a/src/ramulator/memory_system/impl/generic_dram_system.cpp b/src/ramulator/memory_system/impl/generic_dram_system.cpp
+index cde4873..0bc3fd2 100644
+--- a/src/ramulator/memory_system/impl/generic_dram_system.cpp
++++ b/src/ramulator/memory_system/impl/generic_dram_system.cpp
+@@ -51,6 +51,11 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
+   }
+ 
+   bool send(Request& req) override {
++    // pimdb: a direct DRAM command for the processing units (type_id >= 2, final_command and a full addr_vec set
++    // by the caller, channel at addr_vec[0]) goes to that channel's in-order priority buffer.
++    if (req.type_id >= 2) {
++      return m_controllers.at(req.addr_vec.at(0))->priority_send(req);
++    }
+     // Validate request size: must be set and fit within one transaction.
+     if (req.size_bytes <= 0 || req.size_bytes > m_tx_bytes) {
+       throw std::runtime_error(fmt::format(
